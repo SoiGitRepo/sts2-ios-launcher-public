@@ -391,7 +391,19 @@ class PInvokeTableTests(unittest.TestCase):
             self.DECLARED, {"libSystem.Native"}, {"SystemNative_Write", "SystemNative_GetTimestamp", "Other_Call"}
         )
         self.assertEqual(
-            entries, [("libSystem.Native", "SystemNative_GetTimestamp"), ("libSystem.Native", "SystemNative_Write")]
+            entries,
+            [
+                ("libSystem.Native", "SystemNative_GetTimestamp"),
+                ("libSystem.Native", "SystemNative_Write"),
+                # No managed code declares the install hook any more, but the linked library still needs it in the table.
+                ("libsts2_network", "sts2_network_check_install"),
+            ],
+        )
+
+    def test_the_network_check_install_hook_stays_in_the_table_without_a_declaration(self):
+        self.assertEqual(
+            pinvoke_table.table_entries([], set(), set()),
+            [("libsts2_network", "sts2_network_check_install")],
         )
 
     def test_the_network_check_is_reached_through_the_table(self):
