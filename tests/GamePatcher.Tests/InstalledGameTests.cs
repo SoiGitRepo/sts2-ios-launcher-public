@@ -48,7 +48,7 @@ public sealed class InstalledGameTests : IDisposable
     /// </summary>
     private static readonly Dictionary<string, (string Plain, string ModsOn)> Pins = new()
     {
-        ["0.114.0"] = ("6cba9e4d0f9043e54522070381bb135f83711e9d42c0600670f90c4d869cb7c5", "bdcf1fae4620a408579624f1ee2427b71c13ed5d24502effd392fbcc624f98f5"),
+        ["0.114.0"] = ("844db62197f3d313ef8bde53a0a4e1abfb3fa6a4f8b9c6d1f879d19f6a10fcdb", "2ccb108812dd669d533683306d47cf5e7d4911f69d6673fd0f00188cc3942f08"),
         ["0.111.1"] = ("a704fb9ee63ebd0910d406608b44097bb7b5b43ee8dc4b9c0474b1beedd57707", "01a8ac55790d034177386a3aab1aee365f877e6be91edfa0d42dde9b80fff445"),
     };
 

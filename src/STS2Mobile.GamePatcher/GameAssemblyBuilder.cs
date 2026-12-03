@@ -70,7 +70,7 @@ public static class GameAssemblyBuilder
     /// <summary>Every patch, in the order they are applied. The order is part of the output: imports get their tokens as they are made.</summary>
     private static IEnumerable<PatchStep> Steps(ModuleDefinition gameAdapters) =>
         StartupPatches.Steps.Append(UnlockAllPatch.Step).Concat(ModLoaderPatches.Steps).Concat(UploadPatches.Steps).Concat(PhonePatches.Steps)
-            .Concat(NetworkPatches.Steps).Concat(SentryRemoval.Steps).Concat(AdapterPatches.Steps(gameAdapters));
+            .Concat(SentryRemoval.Steps).Concat(AdapterPatches.Steps(gameAdapters));
 
     /// <summary>The patches' names, in order, with whether the game cannot run without each: the short list a build has to fit.</summary>
     public static IReadOnlyList<(string Name, bool Required)> PatchList()

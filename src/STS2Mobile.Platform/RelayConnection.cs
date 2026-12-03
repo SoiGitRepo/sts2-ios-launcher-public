@@ -3,59 +3,17 @@ using System.Threading.Channels;
 
 namespace STS2Mobile.Platform;
 
-/// <summary>Room paths on the relay host the player approved for one imported mod.</summary>
-public sealed class RelayNetworkPolicy
-{
-    private const string RoomPath = "/v1/relay/";
-    private static readonly string[] Regions = ["auto", "apac", "na", "eu"];
-
-    public RelayNetworkPolicy(string host)
-    {
-        if (!RelaySettings.TryParseHost("https://" + host, out string? parsed, out string? why) || parsed != host)
-            throw new ArgumentException("Relay host " + (why ?? "must be lower case"), nameof(host));
-        Host = host;
-    }
-
-    public string Host { get; }
-
-    public static bool IsAllowedRegion(string? region) => region != null && Regions.Contains(region, StringComparer.Ordinal);
-
-    public Uri RoomAddress(string region) => new($"wss://{Host}{RoomPath}{region}");
-
-    /// <summary>The upgrade request's address; ClientWebSocket sends it as wss or https depending on the runtime.</summary>
-    public bool IsAllowed(Uri? uri) =>
-        uri is { IsAbsoluteUri: true } && (uri.Scheme == "wss" || uri.Scheme == "https") && uri.Port == 443 &&
-        uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 &&
-        uri.IdnHost.Equals(Host, StringComparison.Ordinal) &&
-        uri.AbsolutePath.StartsWith(RoomPath, StringComparison.Ordinal) && IsAllowedRegion(uri.AbsolutePath[RoomPath.Length..]);
-
-    public void RequireAllowed(Uri? uri)
-    {
-        if (!IsAllowed(uri)) throw new HttpRequestException("Relay destination rejected by network policy.");
-    }
-}
-
-/// <summary>Checks every request before transport, like <see cref="GameOnlyHandler"/>, against one <see cref="RelayNetworkPolicy"/>.</summary>
-public sealed class RelayOnlyHandler : PolicyHandler
-{
-    private readonly RelayNetworkPolicy _policy;
-
-    public RelayOnlyHandler(RelayNetworkPolicy policy) : this(policy, CreateTransport()) { }
-
-    internal RelayOnlyHandler(RelayNetworkPolicy policy, HttpMessageHandler transport) : base("Relay", transport) => _policy = policy;
-
-    private protected override void RequireAllowed(Uri? uri) => _policy.RequireAllowed(uri);
-}
-
 /// <summary>
-/// One WebSocket to the relay, opened through <see cref="RelayOnlyHandler"/> so the upgrade request is checked like any other
-/// request. Callbacks run on worker threads, in order, and stop once the owner disposes the connection or <c>closed</c> was
-/// called. Messages queued before disposal still leave for up to <see cref="CloseTimeoutMs"/>, then the socket closes.
+/// One WebSocket to the relay host the player approved for an imported mod. Callbacks run on worker threads, in order, and stop
+/// once the owner disposes the connection or <c>closed</c> was called. Messages queued before disposal still leave for up to
+/// <see cref="CloseTimeoutMs"/>, then the socket closes.
 /// </summary>
 public sealed class RelayConnection : IDisposable
 {
     public const int ConnectTimeoutMs = 10000;
     public const int CloseTimeoutMs = 2000;
+    private const string RoomPath = "/v1/relay/";
+    private static readonly string[] Regions = ["auto", "apac", "na", "eu"];
     // The relay's data frame is 9 bytes of header and up to 64 KB; its other frames are small.
     private const int MaxIncomingBytes = 9 + 64 * 1024 + 1024;
 
@@ -75,23 +33,28 @@ public sealed class RelayConnection : IDisposable
         _closed = closed;
     }
 
-    public static RelayConnection Open(RelayNetworkPolicy policy, string region, Action opened, Action<byte[]> received, Action<string> closed) =>
-        Open(policy, region, opened, received, closed, PolicyHandler.CreateTransport());
+    public static RelayConnection Open(string host, string region, Action opened, Action<byte[]> received, Action<string> closed) =>
+        Open(host, region, opened, received, closed, null);
 
-    internal static RelayConnection Open(RelayNetworkPolicy policy, string region, Action opened, Action<byte[]> received, Action<string> closed, HttpMessageHandler transport)
+    internal static RelayConnection Open(string host, string region, Action opened, Action<byte[]> received, Action<string> closed, HttpMessageHandler? transport)
     {
         var connection = new RelayConnection(opened, received, closed);
-        if (!RelayNetworkPolicy.IsAllowedRegion(region))
+        if (!IsAllowedRegion(region))
         {
-            transport.Dispose();
-            _ = Task.Run(() => connection.End("relay region rejected by network policy"));
+            transport?.Dispose();
+            _ = Task.Run(() => connection.End("unknown relay region"));
         }
         else
         {
-            _ = Task.Run(() => connection.RunAsync(policy.RoomAddress(region), new HttpMessageInvoker(new RelayOnlyHandler(policy, transport))));
+            _ = Task.Run(() => connection.RunAsync(RoomAddress(host, region), transport is null ? null : new HttpMessageInvoker(transport)));
         }
         return connection;
     }
+
+    /// <summary>The relay's room paths are the regions its protocol defines.</summary>
+    public static bool IsAllowedRegion(string? region) => region != null && Regions.Contains(region, StringComparer.Ordinal);
+
+    private static Uri RoomAddress(string host, string region) => new($"wss://{host}{RoomPath}{region}");
 
     public void Send(byte[] message)
     {
@@ -115,7 +78,7 @@ public sealed class RelayConnection : IDisposable
         }
     }
 
-    private async Task RunAsync(Uri address, HttpMessageInvoker invoker)
+    private async Task RunAsync(Uri address, HttpMessageInvoker? invoker)
     {
         string reason;
         try
@@ -125,7 +88,9 @@ public sealed class RelayConnection : IDisposable
                 connect.CancelAfter(ConnectTimeoutMs);
                 try
                 {
-                    await _socket.ConnectAsync(address, invoker, connect.Token).ConfigureAwait(false);
+                    await (invoker is null
+                        ? _socket.ConnectAsync(address, connect.Token)
+                        : _socket.ConnectAsync(address, invoker, connect.Token)).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (!_stop.IsCancellationRequested)
                 {
@@ -141,7 +106,7 @@ public sealed class RelayConnection : IDisposable
         }
         catch (Exception e)
         {
-            // Messages only: a policy refusal names no path, and the relay's address carries no secret.
+            // Messages only: a refused upgrade carries no path, and the relay's address carries no secret.
             reason = e switch
             {
                 OperationCanceledException => "connection ended",
@@ -153,7 +118,7 @@ public sealed class RelayConnection : IDisposable
         {
             _stop.Cancel();
             _socket.Dispose();
-            invoker.Dispose();
+            invoker?.Dispose();
         }
         End(Volatile.Read(ref _dropReason) ?? reason);
     }

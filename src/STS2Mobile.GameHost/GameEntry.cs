@@ -34,8 +34,6 @@ public sealed partial class GameEntry : Node, IGameEntry
     /// <inheritdoc />
     public async Task StartAsync()
     {
-        System.Net.Http.HttpClient.DefaultProxy = new GameNetworkProxy(ModStartWatch.ConnectionRefused);
-        NetworkNameCheck.Refused += ModStartWatch.HostRefused;
         SteamCallWatch.ModCall += ModStartWatch.SteamCallMade;
         PrepareMods();
         UnlockAllApplier.Bind(ProjectSettings.GlobalizePath("user://launcher"));

@@ -6,7 +6,6 @@ using SteamKit2;
 using SteamKit2.Internal;
 using STS2Mobile.Steam.Abstractions;
 using STS2Mobile.Steam.Connection;
-using STS2Mobile.Steam.Network;
 
 namespace STS2Mobile.Steam.Cloud;
 
@@ -29,9 +28,11 @@ public sealed class CloudClient : IDisposable
     private readonly Func<TimeSpan, CancellationToken, Task> _wait;
 
     public CloudClient(SteamConnection connection, ILogger logger)
-        : this(new ConnectionCloudCalls(connection), SteamHttpClient.CreateForCloudDownloads(TransferTimeout),
-            SteamHttpClient.CreateForCloudUploads(TransferTimeout), logger, Task.Delay)
+        : this(new ConnectionCloudCalls(connection), CreateTransferClient(), CreateTransferClient(), logger, Task.Delay)
     { }
+
+    /// <summary>A plain HTTP client for Steam's signed transfer addresses; the address Steam gives is used as-is.</summary>
+    private static HttpClient CreateTransferClient() => new() { Timeout = TransferTimeout };
 
     // Internal injection allows tests to run without contacting Steam.
     internal CloudClient(ICloudCalls calls, HttpClient downloads, HttpClient uploads, ILogger logger, Func<TimeSpan, CancellationToken, Task> wait)
@@ -129,7 +130,6 @@ public sealed class CloudClient : IDisposable
             throw new InvalidOperationException("Cloud download failed for " + canonical);
 
         string url = (file.use_https ? "https" : "http") + "://" + file.url_host + file.url_path;
-        LogRefusal("download", url);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         foreach (var header in file.request_headers) request.Headers.TryAddWithoutValidation(header.name, header.value);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -223,7 +223,6 @@ public sealed class CloudClient : IDisposable
 
     private static bool IsTransient(Exception error) => error switch
     {
-        NetworkPolicyException => false,
         CloudRequestException cloud => cloud.Result is EResult.TooManyPending or EResult.Busy or EResult.ServiceUnavailable or EResult.TryAnotherCM or EResult.Timeout,
         HttpRequestException { StatusCode: HttpStatusCode status } => status is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError,
         HttpRequestException => true,
@@ -316,7 +315,6 @@ public sealed class CloudClient : IDisposable
             _ => throw new InvalidDataException($"Steam asked for an upload with HTTP method {block.http_method}, which this app does not send."),
         };
         string url = (block.use_https ? "https" : "http") + "://" + block.url_host + block.url_path;
-        LogRefusal("upload", url);
         byte[] data;
         if (block.explicit_body_data is { Length: > 0 } explicitBody) data = explicitBody;
         else if (block.block_offset <= (ulong)body.Length && block.block_length <= (ulong)body.Length - block.block_offset)
@@ -349,15 +347,4 @@ public sealed class CloudClient : IDisposable
         }
     }
 
-    /// <summary>
-    /// Logs why the network policy is about to refuse a Steam-supplied transfer address. The HTTP handler still enforces the policy;
-    /// this only makes the refusal diagnosable, with the scheme, host and port only (the rest is signed).
-    /// </summary>
-    private void LogRefusal(string transfer, string url)
-    {
-        Uri? destination = Uri.TryCreate(url, UriKind.Absolute, out Uri? parsed) ? parsed : null;
-        if (SteamNetworkPolicy.IsCloudStorage(destination)) return;
-        if (SteamNetworkPolicy.DescribeRefusal(destination) is { } refusal)
-            _logger.Info(Tag, $"The {transfer} destination is outside the Steam network policy: " + refusal);
     }
-}

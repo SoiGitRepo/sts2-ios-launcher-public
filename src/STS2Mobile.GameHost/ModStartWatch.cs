@@ -22,10 +22,7 @@ internal static class ModStartWatch
     private static readonly object Lock = new();
     private static readonly Dictionary<string, ModStartResult> Finished = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, List<FailedPatch>> Refused = new(StringComparer.Ordinal);
-    private static readonly Dictionary<string, SortedSet<string>> RefusedHosts = new(StringComparer.Ordinal);
-    private static readonly SortedSet<string> UnnamedRefusedHosts = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, SortedSet<string>> SteamCalls = new(StringComparer.Ordinal);
-    private static readonly HashSet<string> LoggedRefusals = new(StringComparer.Ordinal);
     private static string? _launcherFolder;
     private static string? _lastError;
     private static DateTimeOffset _started;
@@ -85,38 +82,6 @@ internal static class ModStartWatch
             };
             _lastError = null;
         }
-        Write();
-    }
-
-    /// <summary>
-    /// <see cref="GameNetworkProxy"/> refused a connection, with mods on or off. The mod whose code is on the stack is named in the
-    /// log and keeps the host in the record. On an HttpClient's first request no mod is on the stack (.NET sets up the client's
-    /// handlers and sends from a continuation), so the host is kept for the start instead. The address's path and query are left
-    /// out of both, since they may carry anything.
-    /// </summary>
-    public static void ConnectionRefused(Uri destination) =>
-        HostRefused(destination.IsDefaultPort ? destination.Host : $"{destination.Host}:{destination.Port}");
-
-    /// <summary>
-    /// <see cref="NetworkNameCheck"/> refused a name or an address, as <see cref="ConnectionRefused"/>. .NET looks a name up
-    /// for an asynchronous connection on a thread of its own, so no mod is on the stack for most of them.
-    /// </summary>
-    public static void HostRefused(string host)
-    {
-        string? id = ModOnStack();
-        bool added;
-        lock (Lock)
-        {
-            added = LoggedRefusals.Add(id + "|" + host);
-            if (added && id == null) UnnamedRefusedHosts.Add(host);
-            else if (added)
-            {
-                if (!RefusedHosts.TryGetValue(id!, out var hosts)) RefusedHosts[id!] = hosts = new(StringComparer.Ordinal);
-                hosts.Add(host);
-            }
-        }
-        if (!added) return;
-        GD.Print($"Network: refused a connection to {host}{(id == null ? "" : " from mod " + id)}: only Steam's and Mega Crit's hosts are allowed.");
         Write();
     }
 
@@ -180,8 +145,8 @@ internal static class ModStartWatch
                         : new ModStartResult(id, mod.manifest.name is { Length: > 0 } name ? name : id, ModStartState.NotReached);
                     if (Refused.TryGetValue(id, out var patches)) result = result with { FailedPatches = patches.ToArray() };
                     if (SteamCalls.TryGetValue(id, out var calls)) result = result with { SteamCalls = calls.ToArray() };
-                    return RefusedHosts.TryGetValue(id, out var hosts) ? result with { RefusedHosts = hosts.ToArray() } : result;
-                }).ToArray(), UnnamedRefusedHosts.ToArray(), STS2Mobile.ModApi.Multiplayer.Lobbies != null);
+                    return result;
+                }).ToArray(), STS2Mobile.ModApi.Multiplayer.Lobbies != null);
             record.Write(_launcherFolder);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

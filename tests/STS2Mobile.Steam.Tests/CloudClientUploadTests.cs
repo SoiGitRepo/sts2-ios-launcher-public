@@ -7,7 +7,6 @@ using SteamKit2.Internal;
 using STS2Mobile.Steam.Abstractions;
 using STS2Mobile.Steam.Cloud;
 using STS2Mobile.Steam.Connection;
-using STS2Mobile.Steam.Network;
 using STS2Mobile.Tests;
 using CloudClient = STS2Mobile.Steam.Cloud.CloudClient;
 
@@ -28,8 +27,8 @@ public sealed class CloudClientUploadTests : IDisposable
 
     public CloudClientUploadTests()
     {
-        _cloud = new CloudClient(_steam, new HttpClient(new SteamOnlyHandler(_downloads, CloudStorageAccess.Download)),
-            new HttpClient(new SteamOnlyHandler(_storage, CloudStorageAccess.Upload)), new NullLogger(),
+        _cloud = new CloudClient(_steam, new HttpClient(_downloads),
+            new HttpClient(_storage), new NullLogger(),
             (pause, _) => { _waits.Add(pause); return Task.CompletedTask; });
         _steam.Answer<CCloud_ClientBeginFileUpload_Request>(request => Blocks(request.file_size));
         _steam.Answer<CCloud_ClientCommitFileUpload_Request>(_ => new CCloud_ClientCommitFileUpload_Response { file_committed = true });
@@ -155,26 +154,6 @@ public sealed class CloudClientUploadTests : IDisposable
         Assert.False(_steam.Single<CCloud_ClientCommitFileUpload_Request>("ClientCommitFileUpload").transfer_succeeded);
     }
 
-    [Theory]
-    [InlineData("attacker.test", true)]
-    [InlineData("attacker.s3.dualstack.us-west-2.amazonaws.com", true)]
-    [InlineData(StorageHost, false)]
-    public async Task UploadHostOutsideThePolicyIsRefused(string host, bool https)
-    {
-        _steam.Answer<CCloud_ClientBeginFileUpload_Request>(request =>
-        {
-            var response = new CCloud_ClientBeginFileUpload_Response();
-            var block = Block(4, 0, request.file_size);
-            block.url_host = host;
-            block.use_https = https;
-            response.block_requests.Add(block);
-            return response;
-        });
-        await Assert.ThrowsAsync<NetworkPolicyException>(() => _cloud.UploadAsync("profile.save", Small, Changed, 0, CancellationToken.None));
-        Assert.Empty(_storage.Requests);
-        Assert.False(_steam.Single<CCloud_ClientCommitFileUpload_Request>("ClientCommitFileUpload").transfer_succeeded);
-    }
-
     [Fact]
     public async Task BlockOutsideTheFileIsRefused()
     {
@@ -261,8 +240,8 @@ public sealed class CloudClientUploadTests : IDisposable
     {
         int calls = 0;
         var transport = new FuncTransport(_ => new HttpResponseMessage(++calls == 1 ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK));
-        using var cloud = new CloudClient(_steam, new HttpClient(new SteamOnlyHandler(_downloads, CloudStorageAccess.Download)),
-            new HttpClient(new SteamOnlyHandler(transport, CloudStorageAccess.Upload)), new NullLogger(),
+        using var cloud = new CloudClient(_steam, new HttpClient(_downloads),
+            new HttpClient(transport), new NullLogger(),
             (pause, _) => { _waits.Add(pause); return Task.CompletedTask; });
         Assert.True(await cloud.UploadAsync("profile.save", Small, Changed, 0, CancellationToken.None));
         Assert.Equal(2, calls);
@@ -304,24 +283,6 @@ public sealed class CloudClientUploadTests : IDisposable
 
         await Assert.ThrowsAsync<NotSupportedException>(() => _cloud.DownloadAsync("enc.save", CancellationToken.None));
         await Assert.ThrowsAsync<FileNotFoundException>(() => _cloud.DownloadAsync("gone.save", CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task PolicyRefusalExceptionIncludesSafeDestinationWithoutSignedQuery()
-    {
-        _steam.Answer<CCloud_ClientBeginFileUpload_Request>(request =>
-        {
-            var response = new CCloud_ClientBeginFileUpload_Response();
-            var block = Block(4, 0, request.file_size);
-            block.url_host = "unexpected.example.test";
-            block.url_path = "/bucket/file?X-Amz-Signature=topsecret";
-            response.block_requests.Add(block);
-            return response;
-        });
-
-        var error = await Assert.ThrowsAsync<NetworkPolicyException>(() => _cloud.UploadAsync("profile.save", Small, Changed, 0, CancellationToken.None));
-        Assert.Equal("scheme=https host=unexpected.example.test port=443", error.Destination);
-        Assert.DoesNotContain("topsecret", error.Message);
     }
 
     private sealed class FuncTransport(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler

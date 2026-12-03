@@ -13,7 +13,7 @@ public sealed class ModStartRecordTests : IDisposable
     {
         var started = new DateTimeOffset(2026, 11, 25, 8, 30, 0, TimeSpan.Zero);
         var record = new ModStartRecord(started, true, [
-            new("BaseLib", "BaseLib", ModStartState.Loaded, FailedPatches: [Refused], RefusedHosts: ["telemetry.example"], SteamCalls: ["ClientRequestFriendData"]),
+            new("BaseLib", "BaseLib", ModStartState.Loaded, FailedPatches: [Refused], SteamCalls: ["ClientRequestFriendData"]),
             new("Broken", "Broken mod", ModStartState.Failed, "Exception thrown when calling mod initializer of type Broken.Main: boom"),
         ]);
         record.Write(_folder);
@@ -23,8 +23,6 @@ public sealed class ModStartRecordTests : IDisposable
         Assert.True(read.ReachedMenu);
         Assert.Equal(2, read.Mods.Count);
         Assert.Equal([Refused], read.Mods[0].FailedPatches);
-        Assert.Equal(["telemetry.example"], read.Mods[0].RefusedHosts);
-        Assert.Empty(read.Mods[1].RefusedHosts);
         Assert.Equal(["ClientRequestFriendData"], read.Mods[0].SteamCalls);
         Assert.Empty(read.Mods[1].SteamCalls);
         Assert.Equal("Exception thrown when calling mod initializer of type Broken.Main: boom", read.Mods[1].Reason);
@@ -62,13 +60,13 @@ public sealed class ModStartRecordTests : IDisposable
     }
 
     [Fact]
-    public void ARecordWrittenBeforeRefusedHostsWereKeptStillReads()
+    public void ARecordFromAnOlderVersionStillReads()
     {
         File.WriteAllText(Path.Combine(_folder, ModStartRecord.FileName), """
             {"started": "2026-11-25T08:30:00+00:00", "reachedMenu": true,
              "mods": [{"id": "Plain", "name": "Plain", "state": "Loaded", "reason": null, "failedPatches": []}]}
             """);
-        Assert.Empty(ModStartRecord.Read(_folder)!.Mods[0].RefusedHosts);
+        Assert.Single(ModStartRecord.Read(_folder)!.Mods);
         Assert.True(ModStartRecord.Read(_folder)!.SteamMultiplayer);
     }
 
@@ -86,37 +84,16 @@ public sealed class ModStartRecordTests : IDisposable
     }
 
     [Fact]
-    public void RefusedConnectionsAreAddedToTheModsLine()
-    {
-        var record = new ModStartRecord(DateTimeOffset.UnixEpoch, true, [
-            new("Lib", "Lib", ModStartState.Loaded, RefusedHosts: ["ritsulib-telemetry.ritsukage.com", "api.github.com"]),
-        ]);
-        Assert.Equal(new ModStartLine("Loaded at the last start. The app refused its connections to ritsulib-telemetry.ritsukage.com, api.github.com: "
-            + "mods may reach only Steam and Mega Crit.", false), record.Line("Lib"));
-    }
-
-    [Fact]
     public void SteamCallsOutsideTheLobbiesMakeTheModsLineAProblem()
     {
         var record = new ModStartRecord(DateTimeOffset.UnixEpoch, true, [
-            new("One", "One", ModStartState.Loaded, RefusedHosts: ["telemetry.example"], SteamCalls: ["ClientRequestFriendData", "Cloud.BeginAppUploadBatch"]),
+            new("One", "One", ModStartState.Loaded, SteamCalls: ["ClientRequestFriendData", "Cloud.BeginAppUploadBatch"]),
             new("Many", "Many", ModStartState.Loaded, SteamCalls: Enumerable.Range(1, 7).Select(i => "Call" + i).ToArray()),
         ]);
 
-        Assert.Equal(new ModStartLine("Loaded at the last start. The app refused its connections to telemetry.example: mods may reach only Steam and Mega Crit. "
+        Assert.Equal(new ModStartLine("Loaded at the last start. "
             + "It sent requests to Steam as you, outside the app's lobbies: ClientRequestFriendData, Cloud.BeginAppUploadBatch.", true), record.Line("One"));
         Assert.EndsWith("lobbies: Call1, Call2, Call3, Call4, Call5 and 2 more.", record.Line("Many")!.Text);
-    }
-
-    [Fact]
-    public void RefusedConnectionsNoModIsNamedForAreSaidOnceForTheStart()
-    {
-        var record = new ModStartRecord(DateTimeOffset.UnixEpoch, true, [new("Lib", "Lib", ModStartState.Loaded, RefusedHosts: ["named.example"])],
-            ["named.example", "unnamed.example"]);
-        record.Write(_folder);
-        Assert.Equal("At the last start with mods the app refused connections to unnamed.example from mod code it could not name: "
-            + "mods may reach only Steam and Mega Crit.", ModStartRecord.Read(_folder)!.UnnamedRefusalSummary);
-        Assert.Null((record with { UnnamedRefusedHosts = ["named.example"] }).UnnamedRefusalSummary);
     }
 
     [Fact]

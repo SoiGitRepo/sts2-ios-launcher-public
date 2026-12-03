@@ -5,12 +5,8 @@ namespace STS2Mobile.Platform;
 
 public sealed class PhoneRelayConnector : IRelayTransport
 {
-    private static IReadOnlySet<string> _approvedHosts = new HashSet<string>();
-    private readonly RelayNetworkPolicy _policy;
-    private PhoneRelayConnector(RelayNetworkPolicy policy) => _policy = policy;
-
-    /// <summary>A relay host the player approved for a mod of this start.</summary>
-    public static bool IsApprovedHost(string host) => _approvedHosts.Contains(host);
+    private readonly string _host;
+    private PhoneRelayConnector(string host) => _host = host;
 
     /// <summary>Gives each mod whose code runs in this start the relay the player approved for it. Call it once the imported mods are published.</summary>
     public static void Register(string inputsDirectory) => Register(inputsDirectory, RelayPermissions.Device);
@@ -18,21 +14,14 @@ public sealed class PhoneRelayConnector : IRelayTransport
     internal static void Register(string inputsDirectory, IRelayPermissions permissions)
     {
         var approved = new Dictionary<string, IRelayTransport>(StringComparer.Ordinal);
-        var hosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string id in BuiltInMods.CodeModIds)
-        {
             if (RelaySettings.ApprovedHost(inputsDirectory, id, permissions) is { } host)
-            {
-                approved.Add(id, new PhoneRelayConnector(new RelayNetworkPolicy(host)));
-                hosts.Add(host);
-            }
-        }
-        _approvedHosts = hosts;
+                approved.Add(id, new PhoneRelayConnector(host));
         Multiplayer.ResolveRelay = assembly => BuiltInMods.CodeModOf(assembly) is { } id && approved.TryGetValue(id, out var relay) ? relay : null;
     }
 
     public IRelaySocket Open(string region, IRelayListener listener) =>
-        new Socket(RelayConnection.Open(_policy, region, listener.Opened, listener.Received, listener.Closed));
+        new Socket(RelayConnection.Open(_host, region, listener.Opened, listener.Received, listener.Closed));
 
     private sealed class Socket(RelayConnection connection) : IRelaySocket
     {

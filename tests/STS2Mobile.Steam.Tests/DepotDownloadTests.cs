@@ -209,17 +209,12 @@ public sealed class DepotDownloadTests : IDisposable
     }
 
     [Fact]
-    public void AServerThePolicyWouldRefuseIsNeverUsed()
+    public void AServerServesOnlyTheAppsSteamListsForIt()
     {
-        Assert.True(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 443, false, false, [], 7));
-        Assert.True(SteamDepot.IsUsable(true, "fastly.cdn.steampipe.steamcontent.com", 443, false, false, null, 7));
-        Assert.False(SteamDepot.IsUsable(false, "alibaba.cdn.steampipe.steamcontent.com", 80, false, false, [], 7));
-        Assert.False(SteamDepot.IsUsable(true, "steampipe.akamaized.net", 443, false, false, [], 7));
-        Assert.False(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 8443, false, false, [], 7));
-        Assert.False(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 443, true, false, [], 7));
-        Assert.False(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 443, false, true, [], 7));
-        Assert.False(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 443, false, false, [8], 7));
-        Assert.True(SteamDepot.IsUsable(true, "cache1-tyo3.steamcontent.com", 443, false, false, [7, 8], 7));
+        Assert.True(SteamDepot.AllowsApp([], 7));
+        Assert.True(SteamDepot.AllowsApp(null, 7));
+        Assert.False(SteamDepot.AllowsApp([8], 7));
+        Assert.True(SteamDepot.AllowsApp([7, 8], 7));
     }
 }
 

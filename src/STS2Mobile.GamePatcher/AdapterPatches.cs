@@ -5,30 +5,11 @@ namespace STS2Mobile.GamePatcher;
 
 internal static class AdapterPatches
 {
-    // The metrics uploader, the daily run's time server request and the feedback screen.
-    private const int ExpectedHttpClients = 3;
-
     public static IEnumerable<PatchStep> Steps(ModuleDefinition gameAdapters) =>
     [
-        new("The game's web requests go through the app's guard", true, GuardHttp),
         new("Save upgrades without run-time JSON code", true, StaticJsonNodes),
         new("Texture atlases read without run-time JSON code", true, patch => UseAtlasAdapter(patch, gameAdapters)),
     ];
-
-    private static void GuardHttp(GamePatch patch)
-    {
-        int clients = 0;
-        foreach (var method in patch.MethodsWithBodies)
-            foreach (var instruction in method.Body.Instructions)
-                if (instruction.OpCode == OpCodes.Newobj && instruction.Operand is MethodReference target && target.DeclaringType.FullName == "System.Net.Http.HttpClient")
-                {
-                    if (target.Parameters.Count != 0) throw new InvalidOperationException("Unexpected HTTP constructor: " + method.FullName);
-                    instruction.Set(OpCodes.Call, patch.Adapter("GameHttp", "CreateClient"));
-                    patch.Record(method.FullName, "Guard game HTTP including environment URL overrides.");
-                    clients++;
-                }
-        patch.Expect(clients, ExpectedHttpClients, "game HTTP clients");
-    }
 
     private static void StaticJsonNodes(GamePatch patch)
     {

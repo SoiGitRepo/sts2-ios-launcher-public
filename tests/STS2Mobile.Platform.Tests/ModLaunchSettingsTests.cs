@@ -200,7 +200,6 @@ public sealed class ModLaunchSettingsTests : IDisposable
             Assert.Null(approvedModsLibrary());
             Assert.Null(namedLikeTheApprovedMod());
             Assert.Null(Multiplayer.GetRelay());
-            Assert.True(PhoneRelayConnector.IsApprovedHost("relay.example.test"));
         }
         finally
         {
@@ -208,7 +207,6 @@ public sealed class ModLaunchSettingsTests : IDisposable
             PhoneRelayConnector.Register(inputs, approvals);
         }
         Assert.Null(approvedMod());
-        Assert.False(PhoneRelayConnector.IsApprovedHost("relay.example.test"));
     }
 
     [Fact]

@@ -78,6 +78,10 @@ def table_entries(declared: list[str], libraries: set[str], defined: set[str]) -
         library, entry = line.split("\t")
         if (library in libraries and entry in defined) or (library, entry) == (NETWORK_LIBRARY, NETWORK_INSTALL):
             entries.append((library, entry))
+    # The network check's install hook stays in the table even though no managed code declares it any more: the linked
+    # library still routes .NET's lookup and connect stubs through network_check.c, and that source requires the hook.
+    if (NETWORK_LIBRARY, NETWORK_INSTALL) not in entries:
+        entries.append((NETWORK_LIBRARY, NETWORK_INSTALL))
     return sorted(entries)  # the lookup is a binary search, in strcmp order
 
 

@@ -1,13 +1,11 @@
 using SteamKit2;
 using SteamKit2.CDN;
 using STS2Mobile.Steam.Connection;
-using STS2Mobile.Steam.Network;
 
 namespace STS2Mobile.Steam.Depot;
 
 /// <summary>
-/// One depot manifest and its chunks from Steam's content servers, for the signed-in owner: the game's files or a Workshop upload. Every request goes through the
-/// connection's <see cref="SteamOnlyHandler"/>, so <c>NETWORK.md</c> holds: a server the policy would refuse is never tried.
+/// One depot manifest and its chunks from Steam's content servers, for the signed-in owner: the game's files or a Workshop upload.
 /// </summary>
 public sealed class SteamDepot : IDepotChunkSource, IDisposable
 {
@@ -75,13 +73,11 @@ public sealed class SteamDepot : IDepotChunkSource, IDisposable
         return _cdn.DownloadDepotChunkAsync(_depotId, chunk, server, destination, _key).WaitAsync(cancellationToken);
     }
 
-    /// <summary>A server Steam offers for this app that the network policy allows, reached directly.</summary>
-    public static bool IsUsable(Server server, uint appId) =>
-        IsUsable(server.Protocol == Server.ConnectionProtocol.HTTPS, server.Host, server.Port, server.UseAsProxy, server.SteamChinaOnly, server.AllowedAppIds, appId);
+    /// <summary>A server Steam offers for this app: any it lists for the app is used.</summary>
+    public static bool IsUsable(Server server, uint appId) => AllowsApp(server.AllowedAppIds, appId);
 
-    public static bool IsUsable(bool https, string? host, int port, bool proxy, bool chinaOnly, uint[]? allowedApps, uint appId) =>
-        https && port == 443 && !proxy && !chinaOnly && SteamNetworkPolicy.IsAllowedHost(host)
-        && (allowedApps is not { Length: > 0 } || allowedApps.Contains(appId));
+    /// <summary>Steam's own per-server app scoping; a server that lists no apps serves every app.</summary>
+    public static bool AllowsApp(uint[]? allowedApps, uint appId) => allowedApps is not { Length: > 0 } || allowedApps.Contains(appId);
 
     public void Dispose() => _cdn.Dispose();
 }

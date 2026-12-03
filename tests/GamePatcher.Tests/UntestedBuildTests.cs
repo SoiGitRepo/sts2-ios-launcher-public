@@ -125,7 +125,7 @@ public sealed class UntestedBuildTests : IDisposable
             "No second engine entry point", "Steam ownership checked by the launcher", "Steam Cloud through the launcher", "Player id from the signed-in account",
             "Player name from the signed-in account", "Saves in the app's Steam folder", "Links stay inside the app", "No desktop system report", "No desktop Steamworks start",
             "No Steam Workshop check", "Only manifests the app published", "Mod code only from the app", "No Harmony in the game's assembly", "No gameplay metrics sent", "No logs or screenshots sent as feedback",
-            "No LAN play", "Crash reporting SDK removed", "The game's web requests go through the app's guard", "Save upgrades without run-time JSON code",
+            "Crash reporting SDK removed", "Save upgrades without run-time JSON code",
             "Texture atlases read without run-time JSON code",
         ], steps.Where(step => step.Required).Select(step => step.Name));
         Assert.Equal(

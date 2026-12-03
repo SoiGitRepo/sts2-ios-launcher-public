@@ -260,23 +260,16 @@ This section is for anyone who wants to check the claims above. Each point names
 
 ### What the app connects to
 
-Without code mods, every connection the app makes goes through a policy in the code that allows only HTTPS or
-WSS on port 443 to named hosts, and refuses IP addresses, redirects, proxies, cookies and overridden Host headers
-(`src/STS2Mobile.Steam/Network`, `src/STS2Mobile.Platform/GameNetworkPolicy.cs`). The allowed destinations:
+The app does not restrict which hosts the game or a mod may reach. On its own it connects only to:
 
 - **Steam**: sign-in, the ownership check, the game download (from `steamcontent.com`), Steam Cloud, the Steam
   Workshop and lobbies.
-- **Steam Cloud's storage** (on Amazon, Google and Microsoft clouds, at the address Steam gives for each file):
-  only when you press Get or Send. The client that uploads to it can only write, never read or delete. A
-  Send may still remove a cloud file the iPhone no longer has (such as a finished run's save), through Steam's
-  own cloud API over the signed-in connection, never through the storage hosts.
+- **Steam Cloud's storage** (on whatever cloud Steam names, at the signed address Steam gives for each file):
+  only when you press Get or Send.
 - **Mega Crit's and Steam's websites**, for the game's own web requests.
-- **A mod relay**, after you approve the host named by the imported mod.
 
-Without code mods, nothing else. When you run an imported code mod, the app applies a default .NET proxy and a
-.NET name-lookup and socket check while the game runs, but a code mod runs inside the app process and can bypass
-those .NET checks through Godot networking, native calls or reflection. [NETWORK.md](NETWORK.md) lists each rule,
-the allowed hosts and those limits.
+An imported code mod runs inside the app process and may open its own connections, such as a relay or a lobby
+server it names. [NETWORK.md](NETWORK.md) describes this.
 
 ### What was removed from the game
 
@@ -286,7 +279,6 @@ When the app prepares the game on your iPhone, it patches the game's code
 - Sentry crash reporting is removed completely.
 - Run, achievement and settings stats, and the feedback upload (logs and a screenshot), are removed: nothing
   is uploaded to anyone.
-- LAN play's raw network sockets are refused.
 
 The app's own log (`Documents/full-game-startup.log`), the previous launch's log (`Documents/full-game-previous.log`),
 the last actual game launch's log (`Documents/full-game-last-game.log`), and GPU/stall diagnostics (`Documents/watch.log`)
