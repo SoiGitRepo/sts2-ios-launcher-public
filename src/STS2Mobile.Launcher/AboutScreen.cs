@@ -1,3 +1,5 @@
+using STS2Mobile.Platform;
+
 namespace STS2Mobile.Launcher;
 
 /// <summary>
@@ -6,22 +8,23 @@ namespace STS2Mobile.Launcher;
 /// </summary>
 public static class AboutScreen
 {
-    public const string Heading = "About";
-    public const string StoreLabel = "Slay the Spire 2 on the Steam Store";
-    public const string NoticesHeading = "Third-party components";
-    public const string NoticesFooter = "The full notices and license texts are in THIRD_PARTY_NOTICES.md in the app's source repository.";
+    public static string Heading => Loc.T("About");
+    public static string StoreLabel => Loc.T("Slay the Spire 2 on the Steam Store");
+    public static string NoticesHeading => Loc.T("Third-party components");
+    public static string NoticesFooter => Loc.T("The full notices and license texts are in THIRD_PARTY_NOTICES.md in the app's source repository.");
 
     /// <param name="version">The version and build iOS has for the app, or null where it cannot say.</param>
     public static string Status((string Version, string Build)? version, string device = "iPhone") =>
-        (version is { } known ? $"STS2 Mobile {known.Version} (build {known.Build})" : "STS2 Mobile") + "\n"
-        + "An unofficial fan project, not made or endorsed by Mega Crit. The app holds none of the game: it downloads Slay the Spire 2 from Steam after you sign in with an account that owns it.\n"
-        + $"The app connects only to Steam and the storage Steam Cloud uses, to Mega Crit for the game's own requests, and to a relay you approve for a mod. It sends no logs, screenshots, run data or usage data to anyone. Your password goes only to Steam and is not stored; the sign-in is kept in this {device}'s Keychain.";
+        (version is { } known ? Loc.T("STS2 Mobile {0} (build {1})", known.Version, known.Build) : "STS2 Mobile") + "\n"
+        + Loc.T("An unofficial fan project, not made or endorsed by Mega Crit. The app holds none of the game: it downloads Slay the Spire 2 from Steam after you sign in with an account that owns it.\n")
+        + Loc.T("The app connects only to Steam and the storage Steam Cloud uses, to Mega Crit for the game's own requests, and to a relay you approve for a mod. It sends no logs, screenshots, run data or usage data to anyone. Your password goes only to Steam and is not stored; the sign-in is kept in this {0}'s Keychain.", device);
 
     /// <summary>Each component the built app holds, with its license, in the order of THIRD_PARTY_NOTICES.md.</summary>
     public static readonly IReadOnlyList<(string Component, string License)> Notices =
     [
         ("Steam code from Eky's StS2-Launcher", "MIT"),
         ("Atkinson Hyperlegible typefaces", "SIL OFL 1.1"),
+        ("Noto Sans SC typeface", "SIL OFL 1.1"),
         ("Mono runtime and .NET libraries", "MIT"),
         ("GodotSharp", "MIT"),
         ("SteamKit2", "LGPL-2.1"),

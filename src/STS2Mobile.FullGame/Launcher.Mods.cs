@@ -84,7 +84,7 @@ public partial class Launcher
             var offInGame = TryAccountId() is { } account ? GameModList.OffInGame(ProjectSettings.GlobalizePath("user://"), account) : null;
             var items = ModLibrary.Read(ModInputs, selection, ModLaunchSettings.Enabled, _modsPrepared, _modsChanged, Installed?.Version, lastStart, offInGame);
             _view.ShowMods(items, enabled, ModChangesPending, _modRefusal, canGoBack: _modRefusal == null, fromWorkshop: selection.Workshop.Count > 0,
-                lastStartStopped: lastStart?.StopSummary, lastStartRefused: lastStart?.UnnamedRefusalSummary,
+                lastStartStopped: lastStart?.StopSummary,
                 canShareLog: ShareSheet.Available && GameLog.HasLastLaunch(ProjectSettings.GlobalizePath("user://")), signInNote: SignInNote(items.Any(item => item.HasCode)),
                 preserveScroll: preserveScroll);
         }
@@ -293,7 +293,7 @@ public partial class Launcher
         try
         {
             string displayName = ModLibrary.Manifests(ModInputs).FirstOrDefault(m => m.Id == id)?.Name ?? id;
-            if (!await AskModAsync($"Delete {displayName} from this {LauncherTheme.DeviceNoun()}? Its imported files will be removed. Your game and saves are kept.", "Delete mod"))
+            if (!await AskModAsync(Loc.T("Delete {0} from this {1}? Its imported files will be removed. Your game and saves are kept.", displayName, LauncherTheme.DeviceNoun()), "Delete mod"))
             { ShowMods(preserveScroll: scroll); return; }
             _view.ShowWorking("Deleting the mod...");
             string inputs = ModInputs;

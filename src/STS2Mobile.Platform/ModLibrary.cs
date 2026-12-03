@@ -31,10 +31,10 @@ public static class ModLibrary
             bool on = selection.IsEnabled(item.Id), waiting = changed?.Contains(item.Id) == true;
             string status = (on, waiting) switch
             {
-                (false, true) => "Off when the app opens again",
-                (false, false) => "Off",
-                (true, true) => "On when the app opens again",
-                _ => !enabled ? "Off for this launch" : prepared ? "Prepared for this launch" : "Waiting for preparation",
+                (false, true) => Loc.T("Off when the app opens again"),
+                (false, false) => Loc.T("Off"),
+                (true, true) => Loc.T("On when the app opens again"),
+                _ => !enabled ? Loc.T("Off for this launch") : prepared ? Loc.T("Prepared for this launch") : Loc.T("Waiting for preparation"),
             };
             return new ModLibraryItem(item.Id, manifest.Name, status, On: on, HasCode: item.HasCode, Issues: issues[item.Id].ToArray(),
                 LastStart: lastStart?.Line(item.Id), OffInGame: on && offInGame?.Contains(item.Id) == true);
@@ -63,14 +63,14 @@ public static class ModLibrary
             var info = ModPackageImport.ReadManifest(manifest);
             if (info.Id != id) throw new InvalidDataException("The manifest names a different mod.");
             if (info.HasDll && !File.Exists(Path.Combine(folder, id + ".dll")))
-                throw new InvalidDataException("The mod's code file is missing. Import its zip again.");
+                throw new InvalidDataException(Loc.T("The mod's code file is missing. Import its zip again."));
             if (info.HasPack && !File.Exists(Path.Combine(folder, ModPackageImport.PreparedPack)))
-                throw new InvalidDataException("The mod's prepared pack is missing. Import its zip again.");
+                throw new InvalidDataException(Loc.T("The mod's prepared pack is missing. Import its zip again."));
             return (id, ModManifestInfo.Parse(manifest), ModPackageImport.HasCode(folder, info.HasDll, info.HasPack), null);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
-            return (id, null, false, error is System.Text.Json.JsonException ? "The manifest could not be read. Import its zip again." : error.Message);
+            return (id, null, false, error is System.Text.Json.JsonException ? Loc.T("The manifest could not be read. Import its zip again.") : error.Message);
         }
     }
 }

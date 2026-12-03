@@ -432,7 +432,7 @@ public sealed partial class LauncherView
         var idText = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         idText.AddThemeConstantOverride("separation", 6);
         idText.AddChild(LauncherTheme.Text(account, LauncherTheme.BodyStrong, LauncherTheme.CardTitleSize, LauncherTheme.Ink));
-        var note = LauncherTheme.Text($"Stored in this {device}'s Keychain. Password is not saved.", LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
+        var note = LauncherTheme.Text(Loc.T("Stored in this {0}'s Keychain. Password is not saved.", device), LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         idText.AddChild(note);
         idRow.AddChild(idText);
@@ -440,7 +440,7 @@ public sealed partial class LauncherView
         _accountSection.AddChild(idCard);
 
         // Security toggle group (row carries toggle state; footer carries the explanation without duplicating it)
-        string? lockSub = lockToken && !tokenLocked ? $"No passcode set on this {device}" : null;
+        string? lockSub = lockToken && !tokenLocked ? Loc.T("No passcode set on this {0}", device) : null;
         var security = LauncherControls.Section("Security", out var secRows, SteamAccount.Describe(lockToken, tokenLocked, device));
         var lockRow = LauncherControls.MakeToggleRow(
             SteamAccount.LockButton(lockToken),
@@ -465,7 +465,7 @@ public sealed partial class LauncherView
             () => SignInAgainRequested?.Invoke(),
             out var switchBtn);
         var signOutRow = LauncherControls.MakeGroupedRow(
-            SignOut.ButtonLabel, "Sign out", $"Revoke this {device}'s Steam token and forget sign-in", null, null,
+            SignOut.ButtonLabel, "Sign out", Loc.T("Revoke this {0}'s Steam token and forget sign-in", device), null, null,
             LauncherIconKind.SignOut, LauncherTheme.Destructive, LauncherTheme.OnAccent, disclosure: false, destructive: true,
             () => SignOutRequested?.Invoke(),
             out var signOutBtn);
@@ -484,7 +484,7 @@ public sealed partial class LauncherView
     {
         _dynamicButtons.Clear();
         bool measured = fraction >= 0;
-        _progressText.Text = status;
+        _progressText.Text = Loc.T(status);
         _spinner.Visible = !measured;
         _bar.Visible = measured;
         _percentLabel.Visible = measured;
@@ -504,7 +504,7 @@ public sealed partial class LauncherView
     public void ShowOverEngine(string status, double fraction)
     {
         ShowProgress(status, fraction);
-        SetupOverlay.Show(StepLine(), StepHeading() ?? AppName, status, (float)fraction, null);
+        SetupOverlay.Show(StepLine(), Loc.T(StepHeading() ?? AppName), Loc.T(status), (float)fraction, null);
     }
 
     public void ShowReopen(string status)
@@ -513,7 +513,7 @@ public sealed partial class LauncherView
         _dynamicButtons.Clear();
         SetNotice(null);
         Show(heading, status, form: false, navTitle: heading);
-        SetupOverlay.Show(StepLine(), heading, status, -1, CloseLabel);
+        SetupOverlay.Show(StepLine(), Loc.T(heading), Loc.T(status), -1, Loc.T(CloseLabel));
         if (_autoTap.Count == 0 || _autoTap.Peek() != CloseLabel) return;
         GD.Print("Auto tap: ", _autoTap.Dequeue());
         SetupOverlay.Press();
@@ -522,7 +522,7 @@ public sealed partial class LauncherView
     public void ShowCredentials(string status = "Your password is sent only to Steam, encrypted. It is not stored.")
     {
         _dynamicButtons.Clear();
-        _formSubmit.Text = "Sign in";
+        _formSubmit.Text = Loc.T("Sign in");
         ClearFormError();
         _passwordField.ResetSecret();
         _passwordField.SetText("");
@@ -537,7 +537,7 @@ public sealed partial class LauncherView
     public void ShowGuardCode(string status)
     {
         _dynamicButtons.Clear();
-        _formSubmit.Text = "Continue";
+        _formSubmit.Text = Loc.T("Continue");
         ClearFormError();
         _guardCodeField.SetText("");
         Show("Steam Guard", status, form: true, navTitle: "Steam Guard", visible: [_formCard, _guardCodeField.Root, _formSubmit, _back]);
@@ -555,7 +555,7 @@ public sealed partial class LauncherView
     public void ShowChoice(string question, string first, string? second = null, bool canGoBack = false, string? heading = null)
     {
         _dynamicButtons.Clear();
-        _choiceFirst.Text = first;
+        _choiceFirst.Text = Loc.T(first);
         _choiceFirstTone = LauncherChoiceStyle.Classify(first);
         _choiceFirst.ThemeTypeVariation = _choiceFirstTone switch
         {
@@ -563,7 +563,7 @@ public sealed partial class LauncherView
             LauncherChoiceTone.Caution => LauncherTheme.CautionButton,
             _ => LauncherTheme.PrimaryButton,
         };
-        _choiceSecond.Text = second ?? "";
+        _choiceSecond.Text = second == null ? "" : Loc.T(second);
         var visible = new List<Control> { _choiceFirst };
         if (second != null) visible.Add(_choiceSecond);
         if (canGoBack) visible.Add(_back);
@@ -613,9 +613,9 @@ public sealed partial class LauncherView
         _notice.AddThemeStyleboxOverride("panel", LauncherTheme.Box(fill, Colors.Transparent, 0, LauncherTheme.CardRadius, 30, 24));
         ClearChildren(_noticeIconHost);
         _noticeIconHost.AddChild(LauncherIcons.Make(notice.Succeeded ? LauncherIconKind.Check : LauncherIconKind.Error, 44, accent, stroke: 4.5f));
-        _noticeTitle.Text = notice.Title;
+        _noticeTitle.Text = Loc.T(notice.Title);
         _noticeTitle.AddThemeColorOverride("font_color", accent);
-        _noticeText.Text = notice.Text;
+        _noticeText.Text = Loc.T(notice.Text);
         _noticeText.AddThemeColorOverride("font_color", LauncherTheme.Ink);
     }
 
@@ -655,12 +655,21 @@ public sealed partial class LauncherView
             _edgeSwipe.Reset();
             ReleaseKeyboard();
         }
-        _heading.Text = heading ?? "";
-        _status.Text = status;
+        _heading.Text = heading == null ? "" : Loc.T(heading);
+        _status.Text = Loc.T(status);
+        // Fixed chrome: re-read on every screen so a language change applies without reopening the app.
+        _navRight.Text = Loc.T("About");
+        _backLabel.Text = Loc.T("Back");
+        _play.Text = Loc.T("Play");
+        _useAccount.Text = Loc.T("Sign in with a Steam account");
+        _useQr.Text = Loc.T("Scan a QR code with Steam on another device");
+        _chooseVersion.Text = Loc.T("Choose a version");
+        _signInAgain.Text = Loc.T("Sign in again");
+        _deleteGame.Text = Loc.T("Delete the game");
         foreach (Control control in _switchable) control.Visible = Array.IndexOf(visible, control) >= 0;
 
         _hasLargeTitle = !string.IsNullOrEmpty(heading);
-        _compactNavTitle = navTitle ?? AppName;
+        _compactNavTitle = navTitle == null ? AppName : Loc.T(navTitle);
         _heading.Visible = _hasLargeTitle;
         _status.Visible = status.Length > 0;
         if (!_qrFrame.Visible) _qr.Texture = null;
@@ -723,11 +732,11 @@ public sealed partial class LauncherView
         pills.AddThemeConstantOverride("v_separation", 12);
 
         string versionValue = screen.Rows.FirstOrDefault(r => r.Label == EntryScreen.GameVersionRow)?.Value ?? "";
-        if (versionValue == "Update available")
+        if (versionValue == Loc.T("Update available"))
             pills.AddChild(LauncherControls.Pill(versionValue, LauncherTheme.AccentFill, LauncherTheme.Accent));
 
         string modsValue = screen.Rows.FirstOrDefault(r => r.Label == EntryScreen.ModsRow)?.Value ?? "";
-        if (modsValue.StartsWith("Changes", StringComparison.Ordinal))
+        if (modsValue == Loc.T("Changes apply after reopening"))
             pills.AddChild(LauncherControls.Pill("Mods pending", LauncherTheme.AccentFill, LauncherTheme.Accent));
 
         string toolsValue = screen.Rows.FirstOrDefault(r => r.Label == EntryScreen.ToolsRow)?.Value ?? "";
@@ -742,9 +751,9 @@ public sealed partial class LauncherView
         var dot = new Control { CustomMinimumSize = new Vector2(18, 18), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore };
         dot.Draw += () => dot.DrawCircle(new(9, 9), 7, LauncherTheme.Success);
         readyRow.AddChild(dot);
-        string readyText = screen.Status.Contains("offline", StringComparison.OrdinalIgnoreCase)
-            ? $"Installed on this {LauncherTheme.DeviceNoun()} - Ready to play offline"
-            : $"Installed on this {LauncherTheme.DeviceNoun()} - Ready to play";
+        string readyText = screen.Status.Contains("offline", StringComparison.OrdinalIgnoreCase) || screen.Status.Contains("离线", StringComparison.Ordinal)
+            ? Loc.T("Installed on this {0} - Ready to play offline", LauncherTheme.DeviceNoun())
+            : Loc.T("Installed on this {0} - Ready to play", LauncherTheme.DeviceNoun());
         var ready = LauncherTheme.Text(readyText, LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         ready.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         ready.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -798,21 +807,27 @@ public sealed partial class LauncherView
         _rows.AddChild(section);
     }
 
-    private static (LauncherIconKind Icon, Color Well, Color Glyph, Color ValueColor) HomeRowStyle(HomeRow row) => row.Label switch
+    private static (LauncherIconKind Icon, Color Well, Color Glyph, Color ValueColor) HomeRowStyle(HomeRow row)
     {
-        EntryScreen.GameVersionRow => (LauncherIconKind.GameVersion, LauncherTheme.Accent, LauncherTheme.OnAccent,
-            row.Value == "Update available" ? LauncherTheme.Accent : LauncherTheme.InkSecondary),
-        EntryScreen.CloudSavesRow => (LauncherIconKind.Cloud, LauncherTheme.Accent, LauncherTheme.OnAccent, LauncherTheme.InkSecondary),
-        EntryScreen.ModsRow => (LauncherIconKind.Mods,
-            row.Value == "On" ? LauncherTheme.Success : LauncherTheme.NeutralWell,
-            LauncherTheme.OnAccent,
-            row.Value == "On" ? LauncherTheme.SuccessText : row.Value.StartsWith("Changes", StringComparison.Ordinal) ? LauncherTheme.Accent : LauncherTheme.InkSecondary),
-        EntryScreen.AccountRow => (LauncherIconKind.Account, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary),
-        EntryScreen.SettingsRow => (LauncherIconKind.Settings, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary),
-        EntryScreen.ToolsRow => (LauncherIconKind.Tools, LauncherTheme.NeutralWell, LauncherTheme.OnAccent,
-            row.Value.Length > 0 ? LauncherTheme.Accent : LauncherTheme.InkSecondary),
-        _ => (LauncherIconKind.About, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary),
-    };
+        if (row.Label == EntryScreen.GameVersionRow)
+            return (LauncherIconKind.GameVersion, LauncherTheme.Accent, LauncherTheme.OnAccent,
+                row.Value == Loc.T("Update available") ? LauncherTheme.Accent : LauncherTheme.InkSecondary);
+        if (row.Label == EntryScreen.CloudSavesRow)
+            return (LauncherIconKind.Cloud, LauncherTheme.Accent, LauncherTheme.OnAccent, LauncherTheme.InkSecondary);
+        if (row.Label == EntryScreen.ModsRow)
+            return (LauncherIconKind.Mods,
+                row.Value == Loc.T("On") ? LauncherTheme.Success : LauncherTheme.NeutralWell,
+                LauncherTheme.OnAccent,
+                row.Value == Loc.T("On") ? LauncherTheme.SuccessText : row.Value == Loc.T("Changes apply after reopening") ? LauncherTheme.Accent : LauncherTheme.InkSecondary);
+        if (row.Label == EntryScreen.AccountRow)
+            return (LauncherIconKind.Account, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary);
+        if (row.Label == EntryScreen.SettingsRow)
+            return (LauncherIconKind.Settings, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary);
+        if (row.Label == EntryScreen.ToolsRow)
+            return (LauncherIconKind.Tools, LauncherTheme.NeutralWell, LauncherTheme.OnAccent,
+                row.Value.Length > 0 ? LauncherTheme.Accent : LauncherTheme.InkSecondary);
+        return (LauncherIconKind.About, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary);
+    }
 
     private void DrawSteps(SetupStep? current)
     {
@@ -839,19 +854,17 @@ public sealed partial class LauncherView
     private void OpenRow(string label)
     {
         SetNotice(null);
-        switch (label)
+        if (label == EntryScreen.ModsRow) ModsRequested?.Invoke();
+        else if (label == EntryScreen.GameVersionRow) ManageRequested?.Invoke();
+        else if (label == EntryScreen.CloudSavesRow)
         {
-            case EntryScreen.ModsRow: ModsRequested?.Invoke(); break;
-            case EntryScreen.GameVersionRow: ManageRequested?.Invoke(); break;
-            case EntryScreen.CloudSavesRow:
-                if (CloudSavesRequested != null) CloudSavesRequested.Invoke();
-                else ShowCloudSaves();
-                break;
-            case EntryScreen.AccountRow: AccountRequested?.Invoke(); break;
-            case EntryScreen.SettingsRow: SettingsRequested?.Invoke(); break;
-            case EntryScreen.ToolsRow: ToolsRequested?.Invoke(); break;
-            case EntryScreen.AboutRow: AboutRequested?.Invoke(); break;
+            if (CloudSavesRequested != null) CloudSavesRequested.Invoke();
+            else ShowCloudSaves();
         }
+        else if (label == EntryScreen.AccountRow) AccountRequested?.Invoke();
+        else if (label == EntryScreen.SettingsRow) SettingsRequested?.Invoke();
+        else if (label == EntryScreen.ToolsRow) ToolsRequested?.Invoke();
+        else if (label == EntryScreen.AboutRow) AboutRequested?.Invoke();
     }
 
     public void RefreshSafeArea() => FitToScreen();
@@ -910,7 +923,7 @@ public sealed partial class LauncherView
 
     private void ShowFormError(string message)
     {
-        _formError.Text = message;
+        _formError.Text = Loc.T(message);
         _formError.Visible = true;
     }
 

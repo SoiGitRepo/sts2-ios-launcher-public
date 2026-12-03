@@ -99,7 +99,6 @@ public static class LauncherPreview
             case "mods-callouts":
                 view.ShowMods([new("QuickRestart", "Quick Restart", "Prepared for this launch", HasCode: true)], true, pending: false, fromWorkshop: true,
                     lastStartStopped: "The last start with mods stopped before the main menu while loading Quick Restart.",
-                    lastStartRefused: "Refused connections outside Steam and Mega Crit: telemetry.example.",
                     signInNote: ModSignIn.NoPasscodeFor(device));
                 break;
             case "mods-refused":
@@ -163,8 +162,7 @@ public static class LauncherPreview
                 break;
             case "cloud-error":
                 view.SetNotice(Notice.Failure("Saves not downloaded",
-                    CloudDiagnostics.Describe(new Steam.Network.NetworkPolicyException(Steam.Network.NetworkPolicyFailure.InvalidDestination,
-                        "scheme=https host=steamcloud-eu-new.example.net port=443"), "download", device) + " Your local saves were not changed."));
+                    CloudDiagnostics.Describe(new System.Net.Http.HttpRequestException(), "download", device) + " Your local saves were not changed."));
                 view.ShowCloudSaves(
                     new LocalSaveSummary(
                         new SaveSetSummary(37, 2, 148, new System.DateTimeOffset(2026, 11, 24, 13, 15, 0, System.TimeSpan.Zero)),
@@ -185,13 +183,15 @@ public static class LauncherPreview
                 view.ShowAccount("player_one", lockToken: true, tokenLocked: true);
                 break;
             case "settings":
-                view.ShowSettings(LauncherAppearanceMode.System, PhoneGraphicsSettings.Default, appliedFactor: PhoneGraphicsSettings.Default.ResolutionFactor);
+                view.ShowSettings(LauncherAppearanceMode.System, PhoneGraphicsSettings.Default, appliedFactor: PhoneGraphicsSettings.Default.ResolutionFactor,
+                    language: Loc.Read(ProjectSettings.GlobalizePath("user://launcher")));
                 break;
             case "settings-custom":
                 view.ShowSettings(
                     LauncherAppearanceMode.Dark,
                     PhoneGraphicsSettings.Default with { Resolution = RenderResolution.Full, LowerIdleFrameRate = true, CoolDownWhenHot = false, PortraitMode = true, PortraitDefault = true, ScreenFit = ScreenFit.FullScreen },
-                    appliedFactor: PhoneGraphicsSettings.Default.ResolutionFactor);
+                    appliedFactor: PhoneGraphicsSettings.Default.ResolutionFactor,
+                    language: Loc.Read(ProjectSettings.GlobalizePath("user://launcher")));
                 break;
             case "tools":
                 view.ShowTools(UnlockAllState.Offered, backupCount: 5, storage: PreviewStorage, canShareLog: true);

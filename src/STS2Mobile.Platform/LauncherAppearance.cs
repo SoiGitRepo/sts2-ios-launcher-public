@@ -62,9 +62,9 @@ public static class LauncherAppearance
 
     public static string Label(LauncherAppearanceMode mode) => mode switch
     {
-        LauncherAppearanceMode.Light => "Light",
-        LauncherAppearanceMode.Dark => "Dark",
-        _ => "System",
+        LauncherAppearanceMode.Light => Loc.T("Light"),
+        LauncherAppearanceMode.Dark => Loc.T("Dark"),
+        _ => Loc.T("System"),
     };
 
     /// <summary>Applies <paramref name="envOverride"/> (<c>STS2_APPEARANCE=light|dark|system</c>) over the saved mode when valid.</summary>

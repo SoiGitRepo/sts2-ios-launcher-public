@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using STS2Mobile.Launcher;
+using STS2Mobile.Platform;
 
 namespace STS2Mobile.FullGame;
 
@@ -95,7 +96,7 @@ public sealed partial class LauncherView
         var installed = screen.Facts.Where(f => !f.Label.StartsWith("Steam's", StringComparison.Ordinal)).ToList();
         var onSteam = screen.Facts.Where(f => f.Label.StartsWith("Steam's", StringComparison.Ordinal)).ToList();
 
-        if (installed.Count > 0) AddFactGroup($"Installed on this {LauncherTheme.DeviceNoun()}", installed);
+        if (installed.Count > 0) AddFactGroup(Loc.T("Installed on this {0}", LauncherTheme.DeviceNoun()), installed);
         if (onSteam.Count > 0) AddFactGroup("Available on Steam", onSteam);
     }
 

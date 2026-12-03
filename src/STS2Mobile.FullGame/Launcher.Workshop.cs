@@ -86,10 +86,10 @@ public partial class Launcher
         _workshopPlan = plan;
         var lines = new List<string>();
         if (item.Summary.Length > 0) lines.Add(item.Summary);
-        if (item.Problem == null) lines.Add($"{Size(item.Bytes)}, updated {Date(item.TimeUpdated)}.");
+        if (item.Problem == null) lines.Add(Loc.T("{0}, updated {1}.", Size(item.Bytes), Date(item.TimeUpdated)));
         string device = LauncherTheme.DeviceNoun();
         var needs = _workshopItem.Take(_workshopItem.Count - 1).ToList();
-        if (needs.Count > 0) lines.Add("Needs " + string.Join(", ", needs.Select(need => here.Contains(need.Id) ? $"{need.Title} (on this {device})" : need.Title)) + ".");
+        if (needs.Count > 0) lines.Add(Loc.T("Needs {0}.", string.Join(", ", needs.Select(need => here.Contains(need.Id) ? Loc.T("{0} (on this {1})", need.Title, device) : need.Title))));
         string? download = null;
         if (plan.Refusal != null) lines.Add(plan.Refusal);
         else
@@ -98,12 +98,12 @@ public partial class Launcher
             string names = string.Join(", ", installed.Select(pair => pair.Key).Order(StringComparer.Ordinal));
             bool current = installed.Length > 0 && installed[0].Value.Manifest == plan.Downloads[^1].Manifest && plan.RequiredCount == 0;
             if (installed.Length > 0)
-                lines.Add(current ? $"This version is on this {device} as {names}."
-                    : $"On this {device} as {names}. Updating replaces that copy; your saves and the mods' settings are kept.");
+                lines.Add(current ? Loc.T("This version is on this {0} as {1}.", device, names)
+                    : Loc.T("On this {0} as {1}. Updating replaces that copy; your saves and the mods' settings are kept.", device, names));
             if (!current)
             {
-                download = installed.Length > 0 ? "Update" : "Download";
-                if (plan.RequiredCount > 0) download += $" with {plan.RequiredCount} required mod{(plan.RequiredCount == 1 ? "" : "s")}";
+                download = installed.Length > 0 ? Loc.T("Update") : Loc.T("Download");
+                if (plan.RequiredCount > 0) download += Loc.T(" with {0} required mod{1}", plan.RequiredCount, plan.RequiredCount == 1 ? "" : "s");
             }
         }
         _view.ShowWorkshopItem(item.Title, string.Join("\n\n", lines), download);
@@ -152,9 +152,9 @@ public partial class Launcher
         var client = new WorkshopClient(_login.Connection);
         var items = await OffMainThread(() => client.SearchAsync(text), attempt);
         GD.Print($"Workshop search \"{text}\": {items.Count} items.");
-        ListWorkshop(items, items.Count == 0 ? $"Nothing on the Slay the Spire 2 Workshop matches \"{text}\"."
-            : text.Length == 0 ? "The most subscribed Slay the Spire 2 mods. Search, or open one to see what it needs."
-            : $"Slay the Spire 2 mods matching \"{text}\".");
+        ListWorkshop(items, items.Count == 0 ? Loc.T("Nothing on the Slay the Spire 2 Workshop matches \"{0}\".", text)
+            : text.Length == 0 ? Loc.T("The most subscribed Slay the Spire 2 mods. Search, or open one to see what it needs.")
+            : Loc.T("Slay the Spire 2 mods matching \"{0}\".", text));
     }
 
     private async Task ListSubscribedAsync(CancellationToken attempt)
@@ -208,9 +208,8 @@ public partial class Launcher
             return;
         }
         string names = string.Join("\n", updates.Select(update => update.Item.Title));
-        if (!await AskModAsync($"The Steam Workshop has updates for:\n{names}\n\nEach update replaces the copy on this {LauncherTheme.DeviceNoun()}; your saves and the mods' settings are kept. "
-            + "A mod's new code runs inside the app with the same access the app has. An update whose code has something its copy here did not "
-            + "is asked about first.", "Update all"))
+        if (!await AskModAsync(Loc.T("The Steam Workshop has updates for:\n{0}\n\nEach update replaces the copy on this {1}; your saves and the mods' settings are kept. ", names, LauncherTheme.DeviceNoun())
+            + Loc.T("A mod's new code runs inside the app with the same access the app has. An update whose code has something its copy here did not is asked about first."), "Update all"))
         {
             ShowMods();
             return;
@@ -234,14 +233,14 @@ public partial class Launcher
             {
                 var download = downloads[index];
                 string folder = Path.Combine(staging, download.Item.Id.ToString(CultureInfo.InvariantCulture));
-                string label = downloads.Count == 1 ? $"Downloading {download.Item.Title}" : $"Downloading {download.Item.Title} ({index + 1} of {downloads.Count})";
+                string label = downloads.Count == 1 ? Loc.T("Downloading {0}", download.Item.Title) : Loc.T("Downloading {0} ({1} of {2})", download.Item.Title, index + 1, downloads.Count);
                 int reported = -1;
-                _view.ShowProgress(label + "...", -1, canGoBack: true);
+                _view.ShowProgress(Loc.T("{0}...", label), -1, canGoBack: true);
                 await WorkshopDownloader.DownloadAsync(_login.Connection, SteamApp.Id, app, download.Manifest, folder, (done, total) =>
                 {
                     int percent = (int)(done * 100 / Math.Max(total, 1));
                     if (Interlocked.Exchange(ref reported, percent) == percent) return;
-                    Callable.From(() => { if (!attempt.IsCancellationRequested) _view.ShowProgress($"{label}: {percent}%", percent / 100.0, canGoBack: true); }).CallDeferred();
+                    Callable.From(() => { if (!attempt.IsCancellationRequested) _view.ShowProgress(Loc.T("{0}: {1}%", label, percent), percent / 100.0, canGoBack: true); }).CallDeferred();
                 }, attempt);
                 GD.Print($"Workshop download {download.Item.Id}: upload {download.Manifest} done.");
                 folders.Add(folder);
@@ -289,14 +288,14 @@ public partial class Launcher
                 if (result == null)
                 {
                     _view.SetNotice(update
-                        ? Notice.Failure("Mod not updated", $"{item.Title} was not updated. The copy on this {LauncherTheme.DeviceNoun()} stays as it was.{AddedSoFar(added)}")
-                        : Notice.Failure("Mod not added", item.Title + " was not added." + AddedSoFar(added)));
+                        ? Notice.Failure("Mod not updated", Loc.T("{0} was not updated. The copy on this {1} stays as it was.{2}", item.Title, LauncherTheme.DeviceNoun(), AddedSoFar(added)))
+                        : Notice.Failure("Mod not added", Loc.T("{0} was not added.{1}", item.Title, AddedSoFar(added))));
                     break;
                 }
                 GD.Print($"Workshop install {download.Item.Id} {result.Status}: {result.Message}");
                 if (result.Status != ModImportStatus.Installed)
                 {
-                    _view.SetNotice(Notice.Failure("Mod not added", download.Item.Title + ": " + result.Message + AddedSoFar(added)));
+                    _view.SetNotice(Notice.Failure("Mod not added", Loc.T("{0}: {1}{2}", download.Item.Title, result.Message, AddedSoFar(added))));
                     break;
                 }
                 var selection = ModSelectionSettings.Read(LauncherFolder)
@@ -316,7 +315,7 @@ public partial class Launcher
         ShowMods();
     }
 
-    private static string AddedSoFar(List<string> added) => added.Count == 0 ? "" : " Added before it: " + string.Join(", ", added) + ".";
+    private static string AddedSoFar(List<string> added) => added.Count == 0 ? "" : Loc.T(" Added before it: {0}.", string.Join(", ", added));
 
     private Task<WorkshopAppInfo> WorkshopAppAsync(CancellationToken attempt) =>
         _workshopApp is { } known ? Task.FromResult(known) : ReadWorkshopAppAsync(attempt);
@@ -358,7 +357,7 @@ public partial class Launcher
         if (item.Problem != null) return item.Problem;
         string summary = item.Summary.ReplaceLineEndings(" ");
         if (summary.Length > 160) summary = summary[..157].TrimEnd() + "...";
-        return here.Contains(item.Id) ? ($"On this {LauncherTheme.DeviceNoun()}. " + summary).TrimEnd() : summary;
+        return here.Contains(item.Id) ? (Loc.T("On this {0}. ", LauncherTheme.DeviceNoun()) + summary).TrimEnd() : summary;
     }
 
     private static string Size(ulong bytes) => bytes >= 1 << 20

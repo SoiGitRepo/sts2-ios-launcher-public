@@ -18,7 +18,7 @@ public static class LauncherControls
         group.AddThemeConstantOverride("separation", 14);
         if (!string.IsNullOrEmpty(title))
         {
-            var heading = LauncherTheme.Text(title.ToUpperInvariant(), LauncherTheme.BodyStrong, LauncherTheme.CaptionSize, LauncherTheme.InkSecondary);
+            var heading = LauncherTheme.Text(Loc.T(title).ToUpperInvariant(), LauncherTheme.BodyStrong, LauncherTheme.CaptionSize, LauncherTheme.InkSecondary);
             var inset = new MarginContainer();
             inset.AddThemeConstantOverride("margin_left", 24);
             inset.AddThemeConstantOverride("margin_right", 24);
@@ -317,7 +317,7 @@ public static class LauncherControls
     {
         var button = new Button
         {
-            Text = text,
+            Text = Loc.T(text),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             CustomMinimumSize = new Vector2(0, LauncherTheme.MinTouchTarget),
             MouseFilter = Control.MouseFilterEnum.Pass,
@@ -514,7 +514,7 @@ public static class LauncherControls
 
             Input = new LineEdit
             {
-                PlaceholderText = placeholder,
+                PlaceholderText = Loc.T(placeholder),
                 Secret = secret,
                 VirtualKeyboardType = keyboard,
                 CustomMinimumSize = new Vector2(0, LauncherTheme.TouchHeight),

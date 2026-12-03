@@ -118,7 +118,7 @@ public sealed partial class LauncherView
         }
         else
         {
-            var section = LauncherControls.Section($"Available backups ({backups.Count})", out var rows,
+            var section = LauncherControls.Section(Loc.T("Available backups ({0})", backups.Count), out var rows,
                 "Restoring any backup automatically saves a copy of your current saves first, so you can always go back.");
             for (int i = 0; i < backups.Count; i++)
             {
@@ -126,7 +126,8 @@ public sealed partial class LauncherView
                 if (i > 0) rows.AddChild(LauncherControls.InsetDivider(134));
                 string id = entry.Id;
                 string title = SaveBackupStore.DescribeKind(entry.Kind);
-                string subtitle = $"{entry.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm} - {entry.Profiles} {(entry.Profiles == 1 ? "profile" : "profiles")}, {entry.FinishedRuns} runs";
+                string subtitle = Loc.T("{0} - {1} {2}, {3} runs", entry.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                    entry.Profiles, entry.Profiles == 1 ? Loc.T("profile") : Loc.T("profiles"), entry.FinishedRuns);
                 string size = AppStorage.FormatBytes(entry.TotalBytes);
                 var (well, glyph) = BackupIconStyle(entry.Kind);
                 var row = LauncherControls.MakeGroupedRow(
@@ -170,11 +171,11 @@ public sealed partial class LauncherView
         string note = entry.Kind switch
         {
             SaveBackupKind.BeforeCloudSend =>
-                $"This backup holds the Steam Cloud files that were replaced during a Send. Restoring puts them back on this {device}; use Send afterward if you also want to push them to Steam Cloud.",
+                Loc.T("This backup holds the Steam Cloud files that were replaced during a Send. Restoring puts them back on this {0}; use Send afterward if you also want to push them to Steam Cloud.", device),
             SaveBackupKind.BeforeModdedSync =>
-                $"Restoring replaces only your modded saves folder. Your standard saves and settings on this {device} stay untouched.",
+                Loc.T("Restoring replaces only your modded saves folder. Your standard saves and settings on this {0} stay untouched.", device),
             _ =>
-                $"Restoring replaces the saves on this {device} while keeping your settings. Your current saves are backed up first.",
+                Loc.T("Restoring replaces the saves on this {0} while keeping your settings. Your current saves are backed up first.", device),
         };
         var body = LauncherTheme.Text(note, LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;

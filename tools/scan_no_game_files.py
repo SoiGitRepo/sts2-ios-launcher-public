@@ -56,6 +56,10 @@ MAIN_PACK_ALLOWED = (
     ".godot/imported/AtkinsonHyperlegibleMono.ttf-*.fontdata",
     "fonts/AtkinsonHyperlegibleNext-OFL.txt",
     "fonts/AtkinsonHyperlegibleMono-OFL.txt",
+    # Noto Sans SC, the launcher's Chinese fallback, under the same license and from the same folder.
+    "fonts/NotoSansSC.ttf.import",
+    ".godot/imported/NotoSansSC.ttf-*.fontdata",
+    "fonts/NotoSansSC-OFL.txt",
     # Empty entries Godot's export writes for each script of the launcher's assembly.
     "*.cs",
 )

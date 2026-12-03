@@ -1,4 +1,5 @@
 using STS2Mobile.GamePatcher;
+using STS2Mobile.Platform;
 using STS2Mobile.Steam.Depot;
 
 namespace STS2Mobile.Launcher;
@@ -39,39 +40,40 @@ public sealed record VersionFacts(InstalledBuild? Installed, BuildsOnSteam? Stea
 /// </summary>
 public sealed record VersionScreen(string Heading, string Status, IReadOnlyList<VersionFact> Facts, IReadOnlyList<VersionButton> Buttons, bool UpdateAvailable)
 {
-    public const string Title = "Game version";
-    public const string UpdateLabel = "Update";
-    public const string SwitchToStableLabel = "Switch to Stable";
-    public const string SwitchToBetaLabel = "Switch to Beta";
-    public const string CheckAgainLabel = "Ask Steam again";
-    public const string DeleteLabel = "Delete the game";
+    public static string Title => Loc.T("Game version");
+    public static string UpdateLabel => Loc.T("Update");
+    public static string SwitchToStableLabel => Loc.T("Switch to Stable");
+    public static string SwitchToBetaLabel => Loc.T("Switch to Beta");
+    public static string CheckAgainLabel => Loc.T("Ask Steam again");
+    public static string DeleteLabel => Loc.T("Delete the game");
 
     public static VersionScreen For(VersionFacts facts)
     {
         string device = facts.Device;
         var installed = facts.Installed;
-        var lines = new List<VersionFact> { new($"On this {device}", installed == null ? "A game of unknown version" : GameInstallMessages.Describe(installed)) };
-        if (installed is { Build: > 0 }) lines.Add(new("Its Steam build", installed.Build.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        var lines = new List<VersionFact> { new(Loc.T("On this {0}", device), installed == null ? Loc.T("A game of unknown version") : GameInstallMessages.Describe(installed)) };
+        if (installed is { Build: > 0 }) lines.Add(new(Loc.T("Its Steam build"), installed.Build.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         var buttons = new List<VersionButton>();
         string status;
         bool update = false;
         if (facts.Steam is not { } steam)
         {
-            status = $"Steam could not be asked which builds it has now{(facts.SteamFailure == null ? "" : " (" + facts.SteamFailure + ")")}. The game on this {device} is unchanged.";
+            status = Loc.T("Steam could not be asked which builds it has now{0}. The game on this {1} is unchanged.",
+                facts.SteamFailure == null ? "" : " (" + facts.SteamFailure + ")", device);
             buttons.Add(new(CheckAgainLabel, VersionAction.CheckAgain, Primary: true));
         }
         else
         {
-            lines.Add(new("Steam's Stable now", Describe(steam.Normal, installed, device)));
-            lines.Add(new("Steam's Beta now", Describe(steam.Beta, installed, device)));
+            lines.Add(new(Loc.T("Steam's Stable now"), Describe(steam.Normal, installed, device)));
+            lines.Add(new(Loc.T("Steam's Beta now"), Describe(steam.Beta, installed, device)));
             update = IsUpdateAvailable(installed, steam);
             string branch = installed is { Branch.Length: > 0 } ? GameInstallMessages.Name(installed.Branch) : "";
             bool upToDate = !update && branch.Length > 0 && steam.For(installed!.Branch) != null;
             status = update
-                ? $"Update available: Steam's {branch} has a different build from the one on this {device}. Updating deletes the game and downloads the new build. {GameInstallMessages.KeptOn(device)}"
+                ? Loc.T("Update available: Steam's {0} has a different build from the one on this {1}. Updating deletes the game and downloads the new build. {2}", branch, device, GameInstallMessages.KeptOn(device))
                 : upToDate
-                    ? $"Up to date with Steam's {branch}. The app never updates the game on its own."
-                    : $"Choose a version from Steam to replace the game on this {device}. The app never updates the game on its own.";
+                    ? Loc.T("Up to date with Steam's {0}. The app never updates the game on its own.", branch)
+                    : Loc.T("Choose a version from Steam to replace the game on this {0}. The app never updates the game on its own.", device);
             if (update) buttons.Add(new(UpdateLabel, VersionAction.Update, Primary: true));
             // Either branch, tested or not: an untested build's code is checked when the button is pressed, before anything is downloaded or deleted.
             // Keep branch switching secondary when the installed build is already up to date.
@@ -82,8 +84,8 @@ public sealed record VersionScreen(string Heading, string Status, IReadOnlyList<
         {
             var skipped = installed.Skipped;
             status += skipped.Count == 0
-                ? "\nThis build has not been tested with this app, but every change the app makes was applied to it."
-                : $"\nThis build has not been tested with this app. It plays without: {string.Join("; ", skipped.Select(patch => patch.Name))}.";
+                ? Loc.T("\nThis build has not been tested with this app, but every change the app makes was applied to it.")
+                : Loc.T("\nThis build has not been tested with this app. It plays without: {0}.", string.Join("; ", skipped.Select(patch => patch.Name)));
         }
         buttons.Add(new(DeleteLabel, VersionAction.Delete, Danger: true));
         return new VersionScreen(Title, status, lines, buttons, update);
@@ -103,10 +105,10 @@ public sealed record VersionScreen(string Heading, string Status, IReadOnlyList<
 
     private static string Describe(BranchBuild? build, InstalledBuild? installed, string device)
     {
-        if (build == null) return "not offered to this account";
+        if (build == null) return Loc.T("not offered to this account");
         var profile = GameProfile.ForManifest(build.ManifestId);
-        string tested = profile != null ? $"v{profile.Version}, tested" : "untested";
-        string same = installed != null && installed.Manifest == build.ManifestId ? $", the one on this {device}" : "";
-        return $"build {build.BuildId}, {tested}{same}";
+        string tested = profile != null ? Loc.T("v{0}, tested", profile.Version) : Loc.T("untested");
+        string same = installed != null && installed.Manifest == build.ManifestId ? Loc.T(", the one on this {0}", device) : "";
+        return Loc.T("build {0}, {1}{2}", build.BuildId, tested, same);
     }
 }

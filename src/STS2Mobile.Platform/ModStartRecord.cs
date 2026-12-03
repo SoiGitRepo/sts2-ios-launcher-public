@@ -11,13 +11,11 @@ public enum ModStartState { Loaded, Failed, Skipped, NotReached }
 public sealed record FailedPatch(string Method, string Reason);
 
 /// <param name="Reason">Why the game's loader failed the mod, in the game's words when it logged them.</param>
-/// <param name="RefusedHosts">Hosts the mod's code tried to reach that <see cref="GameNetworkProxy"/> refused.</param>
 /// <param name="SteamCalls">Steam messages the mod's code sent through the game's Steam connection outside the lobby API (<see cref="SteamCallWatch"/>).</param>
 public sealed record ModStartResult(string Id, string Name, ModStartState State, string? Reason = null, IReadOnlyList<FailedPatch>? FailedPatches = null,
-    IReadOnlyList<string>? RefusedHosts = null, IReadOnlyList<string>? SteamCalls = null)
+    IReadOnlyList<string>? SteamCalls = null)
 {
     public IReadOnlyList<FailedPatch> FailedPatches { get; init; } = FailedPatches ?? [];
-    public IReadOnlyList<string> RefusedHosts { get; init; } = RefusedHosts ?? [];
     public IReadOnlyList<string> SteamCalls { get; init; } = SteamCalls ?? [];
 }
 
@@ -28,14 +26,10 @@ public sealed record ModStartLine(string Text, bool Problem);
 /// What the game's loader did with each mod at the last start with mods on, in its load order, and whether that start reached
 /// the main menu. The game rewrites it as each mod loads, so a start that stops part way still names what it reached.
 /// </summary>
-/// <param name="UnnamedRefusedHosts">Hosts <see cref="GameNetworkProxy"/> refused when no mod's code was on the stack, which
-/// happens on an HttpClient's first request, sent from a continuation.</param>
 /// <param name="SteamMultiplayer">The start had Steam lobbies for mods: false in a launch with code mods whose player did not choose them.</param>
-public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IReadOnlyList<ModStartResult> Mods, IReadOnlyList<string>? UnnamedRefusedHosts = null,
+public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IReadOnlyList<ModStartResult> Mods,
     bool SteamMultiplayer = true)
 {
-    public IReadOnlyList<string> UnnamedRefusedHosts { get; init; } = UnnamedRefusedHosts ?? [];
-
     public const string FileName = "last-mod-start.json";
     private const int MostPatchesNamed = 3;
     private const int MostSteamCallsNamed = 5;
@@ -46,15 +40,9 @@ public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IR
     /// <summary>Why the launcher offers a start without mods, or null when the last start with mods reached the main menu.</summary>
     public string? StopSummary =>
         ReachedMenu ? null
-        : StoppedIn is { } id ? $"The last start with mods stopped before the main menu, while {NameOf(id)} was loading."
-        : Mods.Count == 0 ? "The last start with mods stopped before the main menu, before any mod loaded."
-        : "The last start with mods stopped before the main menu, after every mod had loaded.";
-
-    /// <summary>The refused hosts no mod is named for, or null when there are none.</summary>
-    public string? UnnamedRefusalSummary =>
-        UnnamedRefusedHosts.Except(Mods.SelectMany(mod => mod.RefusedHosts), StringComparer.Ordinal).ToArray() is { Length: > 0 } hosts
-            ? $"At the last start with mods the app refused connections to {string.Join(", ", hosts)} from mod code it could not name: mods may reach only Steam and Mega Crit."
-            : null;
+        : StoppedIn is { } id ? Loc.T("The last start with mods stopped before the main menu, while {0} was loading.", NameOf(id))
+        : Mods.Count == 0 ? Loc.T("The last start with mods stopped before the main menu, before any mod loaded.")
+        : Loc.T("The last start with mods stopped before the main menu, after every mod had loaded.");
 
     /// <summary>The line for one mod, or null when the last start did not include it.</summary>
     public ModStartLine? Line(string id)
@@ -62,25 +50,23 @@ public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IR
         if (Mods.FirstOrDefault(mod => mod.Id == id) is not { } mod) return null;
         ModStartLine line = mod.State switch
         {
-            ModStartState.Failed => new($"Failed at the last start: {mod.Reason ?? "the game's loader gave no reason."}"
-                + (SteamMultiplayer ? "" : " That start had no Steam multiplayer: if this mod uses Steam lobbies, turn on Steam multiplayer before Play."), true),
-            ModStartState.Skipped => new($"Not loaded at the last start: {mod.Reason}", true),
-            ModStartState.NotReached => new(StoppedIn == id ? "The last start stopped while this mod was loading." : "The last start stopped before this mod loaded.", true),
+            ModStartState.Failed => new(Loc.T("Failed at the last start: {0}{1}", mod.Reason ?? Loc.T("the game's loader gave no reason."),
+                SteamMultiplayer ? "" : Loc.T(" That start had no Steam multiplayer: if this mod uses Steam lobbies, turn on Steam multiplayer before Play.")), true),
+            ModStartState.Skipped => new(Loc.T("Not loaded at the last start: {0}", mod.Reason ?? ""), true),
+            ModStartState.NotReached => new(StoppedIn == id ? Loc.T("The last start stopped while this mod was loading.") : Loc.T("The last start stopped before this mod loaded."), true),
             _ when mod.FailedPatches.Count > 0 => new(FailedPatchesText(mod.FailedPatches), true),
-            _ => new("Loaded at the last start.", false),
+            _ => new(Loc.T("Loaded at the last start."), false),
         };
-        if (mod.RefusedHosts.Count > 0)
-            line = line with { Text = $"{line.Text} The app refused its connections to {string.Join(", ", mod.RefusedHosts)}: mods may reach only Steam and Mega Crit." };
         if (mod.SteamCalls.Count > 0)
-            line = new($"{line.Text} {SteamCallsText(mod.SteamCalls)}", true);
+            line = new(Loc.T("{0} {1}", line.Text, SteamCallsText(mod.SteamCalls)), true);
         return line;
     }
 
     private static string SteamCallsText(IReadOnlyList<string> calls)
     {
         string named = string.Join(", ", calls.Take(MostSteamCallsNamed));
-        string more = calls.Count > MostSteamCallsNamed ? $" and {calls.Count - MostSteamCallsNamed} more" : "";
-        return $"It sent requests to Steam as you, outside the app's lobbies: {named}{more}.";
+        string more = calls.Count > MostSteamCallsNamed ? Loc.T(" and {0} more", calls.Count - MostSteamCallsNamed) : "";
+        return Loc.T("It sent requests to Steam as you, outside the app's lobbies: {0}{1}.", named, more);
     }
 
     private string NameOf(string id) => Mods.First(mod => mod.Id == id).Name;
@@ -88,8 +74,8 @@ public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IR
     private static string FailedPatchesText(IReadOnlyList<FailedPatch> patches)
     {
         var named = patches.Take(MostPatchesNamed).Select(patch => patch.Reason.Contains(patch.Method, StringComparison.Ordinal) ? patch.Reason : $"{patch.Method}: {patch.Reason}");
-        string more = patches.Count > MostPatchesNamed ? $" And {patches.Count - MostPatchesNamed} more." : "";
-        return $"Loaded at the last start, but {patches.Count} {(patches.Count == 1 ? "patch" : "patches")} could not apply: {string.Join(" ", named)}{more}";
+        string more = patches.Count > MostPatchesNamed ? Loc.T(" And {0} more.", patches.Count - MostPatchesNamed) : "";
+        return Loc.T("Loaded at the last start, but {0} {1} could not apply: {2}{3}", patches.Count, patches.Count == 1 ? Loc.T("patch") : Loc.T("patches"), string.Join(" ", named), more);
     }
 
     /// <summary>Null when there is no record or it cannot be read: only the game writes it, always whole.</summary>
@@ -107,10 +93,8 @@ public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IR
                 mod.TryGetProperty("reason", out var reason) ? reason.GetString() : null,
                 mod.GetProperty("failedPatches").EnumerateArray()
                     .Select(patch => new FailedPatch(patch.GetProperty("method").GetString()!, patch.GetProperty("reason").GetString()!)).ToArray(),
-                mod.TryGetProperty("refusedHosts", out var hosts) ? hosts.EnumerateArray().Select(host => host.GetString()!).ToArray() : null,
                 mod.TryGetProperty("steamCalls", out var calls) ? calls.EnumerateArray().Select(call => call.GetString()!).ToArray() : null)).ToArray();
             return new(DateTimeOffset.Parse(root.GetProperty("started").GetString()!, CultureInfo.InvariantCulture), root.GetProperty("reachedMenu").GetBoolean(), mods,
-                root.TryGetProperty("unnamedRefusedHosts", out var unnamed) ? unnamed.EnumerateArray().Select(host => host.GetString()!).ToArray() : null,
                 !root.TryGetProperty("steamMultiplayer", out var multiplayer) || multiplayer.GetBoolean());
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException
@@ -139,10 +123,8 @@ public sealed record ModStartRecord(DateTimeOffset Started, bool ReachedMenu, IR
                     ["method"] = patch.Method,
                     ["reason"] = patch.Reason,
                 }).ToArray()),
-                ["refusedHosts"] = new JsonArray(mod.RefusedHosts.Select(host => (JsonNode)host).ToArray()),
                 ["steamCalls"] = new JsonArray(mod.SteamCalls.Select(call => (JsonNode)call).ToArray()),
             }).ToArray()),
-            ["unnamedRefusedHosts"] = new JsonArray(UnnamedRefusedHosts.Select(host => (JsonNode)host).ToArray()),
             ["steamMultiplayer"] = SteamMultiplayer,
         };
         File.WriteAllText(partial, document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");

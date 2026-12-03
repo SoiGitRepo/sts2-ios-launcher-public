@@ -116,7 +116,7 @@ public sealed partial class LauncherView
             BackupsButtonLabel,
             "Save backups",
             "Back up, export, import, and restore local saves",
-            backupCount == 0 ? "None" : $"{backupCount} saved",
+            backupCount == 0 ? "None" : Loc.T("{0} saved", backupCount),
             backupCount > 0 ? LauncherTheme.InkSecondary : LauncherTheme.InkTertiary,
             LauncherIconKind.Backup, LauncherTheme.NeutralWell, LauncherTheme.OnAccent,
             disclosure: true, destructive: false,
@@ -209,7 +209,7 @@ public sealed partial class LauncherView
         privPad.AddThemeConstantOverride("margin_top", 24);
         privPad.AddThemeConstantOverride("margin_bottom", 24);
         var privText = LauncherTheme.Text(
-            $"Connects only to Steam and Steam Cloud storage, to Mega Crit for the game's own requests, and to relays you explicitly approve for mods. Sends no logs, screenshots or usage data. Your password goes only to Steam and is not stored; sign-in tokens stay in this {LauncherTheme.DeviceNoun()}'s Keychain.",
+            Loc.T("Connects only to Steam and Steam Cloud storage, to Mega Crit for the game's own requests, and to relays you explicitly approve for mods. Sends no logs, screenshots or usage data. Your password goes only to Steam and is not stored; sign-in tokens stay in this {0}'s Keychain.", LauncherTheme.DeviceNoun()),
             LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         privText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         privText.AddThemeConstantOverride("line_spacing", 8);

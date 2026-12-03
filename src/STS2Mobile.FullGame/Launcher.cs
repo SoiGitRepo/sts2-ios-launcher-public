@@ -7,7 +7,6 @@ using STS2Mobile.GamePatcher;
 using STS2Mobile.Launcher;
 using STS2Mobile.Steam.Auth;
 using STS2Mobile.Steam.Connection;
-using STS2Mobile.Steam.Network;
 using STS2Mobile.Platform;
 
 namespace STS2Mobile.FullGame;
@@ -22,7 +21,7 @@ public partial class Launcher : Control
     private const string Reopen = "The game is ready.\nClose the app and open it again from the Home Screen, and the game starts.";
     private const string ReopenAfterFailure = "Close the app, then open it again.";
     private static string NoGame => EntryScreen.NoGameText(LauncherTheme.DeviceNoun());
-    private static string Damaged => $"The game's pack on this {LauncherTheme.DeviceNoun()} could not be opened. Download the game again.";
+    private static string Damaged => Loc.T("The game's pack on this {0} could not be opened. Download the game again.", LauncherTheme.DeviceNoun());
     private const string Unsupported = "This game version does not run with this app.\nOpen the app again and choose another version under Game version.";
     private const string OpenGameNext = "user://launcher/open-game-next-launch";
     private readonly CancellationTokenSource _stop = new();
@@ -75,6 +74,8 @@ public partial class Launcher : Control
         LauncherOrientation.UsePortrait(GetWindow());
         LauncherTheme.SyncAppearance(LauncherFolder);
         GD.Print($"Appearance: {LauncherAppearance.Label(LauncherTheme.ActiveMode)} ({(LauncherTheme.IsDark ? "dark" : "light")}).");
+        Loc.Apply(Loc.Read(LauncherFolder), OS.GetLocale());
+        GD.Print($"Language: {(Loc.IsChinese ? "zh-Hans" : "en")}.");
         _view = new LauncherView(this);
         GD.Print($"Screen kept on: {DisplayServer.ScreenIsKeptOn()}.");
         if (OS.GetEnvironment("STS2_SCREEN") is { Length: > 0 } preview)
@@ -302,14 +303,14 @@ public partial class Launcher : Control
 
     private static string PreparationFailure(Exception error) => error switch
     {
-        IOException { HResult: 28 } => $"This {LauncherTheme.DeviceNoun()} ran out of space while preparing the game. Free up some space and try again.",
-        _ => "The game could not be prepared (" + error.GetType().Name + "). What was done is kept, so trying again carries on.",
+        IOException { HResult: 28 } => Loc.T("This {0} ran out of space while preparing the game. Free up some space and try again.", LauncherTheme.DeviceNoun()),
+        _ => Loc.T("The game could not be prepared ({0}). What was done is kept, so trying again carries on.", error.GetType().Name),
     };
 
     private void ShowTextures(int done, int total)
     {
         _view.Step = SetupStep.Prepare;
-        if (done < total) _view.ShowProgress($"Converting the game's textures for this {LauncherTheme.DeviceNoun()}: {done} of {total}.\nThis happens once. If you leave this app, it carries on from here when you come back.", done / (double)total);
+        if (done < total) _view.ShowProgress(Loc.T("Converting the game's textures for this {0}: {1} of {2}.\nThis happens once. If you leave this app, it carries on from here when you come back.", LauncherTheme.DeviceNoun(), done, total), done / (double)total);
         else _view.ShowProgress("Writing the game's pack.\nThis happens once and is nearly done.", -1);
     }
 
@@ -460,7 +461,7 @@ public partial class Launcher : Control
         // The game that was there is gone, so nothing can go back to it.
         _noGameReason = NoGame;
         _view.Step = SetupStep.Prepare;
-        _view.ShowProgress($"Patching the game's code for this {LauncherTheme.DeviceNoun()}.", -1);
+        _view.ShowProgress(Loc.T("Patching the game's code for this {0}.", LauncherTheme.DeviceNoun()), -1);
         var prepared = await PrepareGameAsync();
         if (prepared.Status == PreparationStatus.Prepared) await FinishSetupAsync();
         else
@@ -605,18 +606,8 @@ public partial class Launcher : Control
         _ => StartCheckedEntryAsync(),
     };
 
-    /// <summary>
-    /// From here on .NET looks up and connects to only the hosts NETWORK.md lists and the relays approved for this start. Steam Cloud's
-    /// storage hosts go once the game is created, before its loader runs any mod: only the launcher's Get and Send use them, also after
-    /// a start that failed before that point, and their names are open to anyone to register.
-    /// </summary>
-    private Task StartCheckedEntryAsync()
-    {
-        if (NetworkNameCheck.Install(host => SteamNetworkPolicy.IsAllowedHost(host) || GameNetworkPolicy.IsAllowedHost(host) ||
-                PhoneRelayConnector.IsApprovedHost(host) || _entry?.GameCreated != true && SteamNetworkPolicy.IsCloudStorageHost(host)))
-            GD.Print("Network: .NET's name lookups and connections are checked from here on.");
-        return _entry!.StartAsync();
-    }
+    /// <summary>Hands control to the game; no destination is restricted.</summary>
+    private Task StartCheckedEntryAsync() => _entry!.StartAsync();
 
     /// <summary>Compiles shaders ahead of play. A failure costs smoothness, never the game. The progress is on UIKit's screen, since the engine's may stop drawing.</summary>
     private async Task WarmShadersAsync(CancellationToken attempt)
@@ -628,7 +619,8 @@ public partial class Launcher : Control
                 if (done % 10 == 0 || done == total)
                     GD.Print($"Warmup: {done} of {total} at {DateTime.Now:HH:mm:ss}. Footprint {MemoryFootprint.Read().Current / (1024 * 1024)} MB, thermal state {DevicePower.ThermalState()}.");
                 _view.ShowOverEngine(
-                $"Preparing effects for this {LauncherTheme.DeviceNoun()} so the game does not pause during play: step {done} of {total}.\nThis happens once and takes a few minutes. If you leave this app, it carries on from here when you come back.", done / (double)Math.Max(total, 1));
+                Loc.T("Preparing effects for this {0} so the game does not pause during play: step {1} of {2}.\nThis happens once and takes a few minutes. If you leave this app, it carries on from here when you come back.",
+                    LauncherTheme.DeviceNoun(), done, total), done / (double)Math.Max(total, 1));
             }, attempt);
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -663,7 +655,7 @@ public partial class Launcher : Control
         if (error is MissingMemberException or TypeLoadException)
             ShowReopen(Unsupported);
         else if (_entry?.GameCreated == true)
-            ShowReopen("The game could not finish starting (" + error.GetType().Name + ").\n" + ReopenAfterFailure);
+            ShowReopen(Loc.T("The game could not finish starting ({0}).\n{1}", error.GetType().Name, ReopenAfterFailure));
         else
         {
             bool atStart = _gameStartFailed;

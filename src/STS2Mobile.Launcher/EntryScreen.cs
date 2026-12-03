@@ -1,3 +1,5 @@
+using STS2Mobile.Platform;
+
 namespace STS2Mobile.Launcher;
 
 /// <summary>Which first screen the launcher shows: nothing goes to Steam until the player chooses on it.</summary>
@@ -42,26 +44,30 @@ public sealed record HomeRow(string Label, string Value);
 public sealed record EntryScreen(EntryKind Kind, string Heading, string Status, string PrimaryAction, IReadOnlyList<HomeRow> Rows, bool OfferSignInAgain, bool OfferGameVersion,
     bool? SteamMultiplayer = null)
 {
-    public const string Welcome = "Sign in to Steam to verify that you own the game.\nThis app keeps its saves in its own iPhone sandbox.";
-    public const string WelcomeNoGame = "Sign in to Steam to download the game you own.\nThis app holds none of it, and keeps its saves in its own iPhone sandbox.";
-    public const string NoGame = "The game is not on this iPhone yet.";
-    public const string DownloadUnderWay = "The download stopped before it finished.\nIt carries on from where it was.";
-    public const string Ready = "The game is on this iPhone. Nothing is sent to Steam until you press Play.";
-    public const string ReadyOffline = "The game is on this iPhone. Play needs no connection to Steam, so it works offline too.";
+    public static string Welcome => Loc.T("Sign in to Steam to verify that you own the game.\nThis app keeps its saves in its own iPhone sandbox.");
+    public static string WelcomeNoGame => Loc.T("Sign in to Steam to download the game you own.\nThis app holds none of it, and keeps its saves in its own iPhone sandbox.");
+    public static string NoGame => Loc.T("The game is not on this iPhone yet.");
+    public static string DownloadUnderWay => Loc.T("The download stopped before it finished.\nIt carries on from where it was.");
+    public static string Ready => Loc.T("The game is on this iPhone. Nothing is sent to Steam until you press Play.");
+    public static string ReadyOffline => Loc.T("The game is on this iPhone. Play needs no connection to Steam, so it works offline too.");
 
-    public static string WelcomeText(string device = "iPhone") => $"Sign in to Steam to verify that you own the game.\nThis app keeps its saves in its own {device} sandbox.";
-    public static string WelcomeNoGameText(string device = "iPhone") => $"Sign in to Steam to download the game you own.\nThis app holds none of it, and keeps its saves in its own {device} sandbox.";
-    public static string NoGameText(string device = "iPhone") => $"The game is not on this {device} yet.";
-    public static string ReadyText(string device = "iPhone") => $"The game is on this {device}. Nothing is sent to Steam until you press Play.";
-    public static string ReadyOfflineText(string device = "iPhone") => $"The game is on this {device}. Play needs no connection to Steam, so it works offline too.";
+    public static string WelcomeText(string device = "iPhone") =>
+        Loc.T("Sign in to Steam to verify that you own the game.\nThis app keeps its saves in its own {0} sandbox.", device);
+    public static string WelcomeNoGameText(string device = "iPhone") =>
+        Loc.T("Sign in to Steam to download the game you own.\nThis app holds none of it, and keeps its saves in its own {0} sandbox.", device);
+    public static string NoGameText(string device = "iPhone") => Loc.T("The game is not on this {0} yet.", device);
+    public static string ReadyText(string device = "iPhone") =>
+        Loc.T("The game is on this {0}. Nothing is sent to Steam until you press Play.", device);
+    public static string ReadyOfflineText(string device = "iPhone") =>
+        Loc.T("The game is on this {0}. Play needs no connection to Steam, so it works offline too.", device);
 
-    public const string GameVersionRow = "Game version";
-    public const string CloudSavesRow = "Cloud saves";
-    public const string AccountRow = "Steam account";
-    public const string ModsRow = "Mods";
-    public const string SettingsRow = "Settings";
-    public const string ToolsRow = "Tools";
-    public const string AboutRow = "About";
+    public static string GameVersionRow => Loc.T("Game version");
+    public static string CloudSavesRow => Loc.T("Cloud saves");
+    public static string AccountRow => Loc.T("Steam account");
+    public static string ModsRow => Loc.T("Mods");
+    public static string SettingsRow => Loc.T("Settings");
+    public static string ToolsRow => Loc.T("Tools");
+    public static string AboutRow => Loc.T("About");
 
     /// <summary>The first screen for <paramref name="facts"/>.</summary>
     /// <param name="message">Said instead of the usual sentence, for example why the last attempt stopped.</param>
@@ -70,25 +76,25 @@ public sealed record EntryScreen(EntryKind Kind, string Heading, string Status, 
     {
         string device = facts.Device;
         if (!facts.SignedIn)
-            return new(EntryKind.SignIn, "Sign in to Steam", message ?? (facts.NoGameReason == null ? WelcomeText(device) : WelcomeNoGameText(device)), "", [], false, false);
+            return new(EntryKind.SignIn, Loc.T("Sign in to Steam"), message ?? (facts.NoGameReason == null ? WelcomeText(device) : WelcomeNoGameText(device)), "", [], false, false);
         if (facts.NoGameReason != null)
         {
             string status = message ?? (facts.DownloadUnderWay ? DownloadUnderWay : facts.NoGameReason);
-            string action = facts.DownloadUnderWay ? "Continue the download" : "Download the game";
-            return new(EntryKind.GetGame, "Get the game", status, action, [], failed, facts.DownloadUnderWay);
+            string action = facts.DownloadUnderWay ? Loc.T("Continue the download") : Loc.T("Download the game");
+            return new(EntryKind.GetGame, Loc.T("Get the game"), status, action, [], failed, facts.DownloadUnderWay);
         }
         HomeRow[] rows =
         [
-            new(GameVersionRow, facts.UpdateAvailable ? "Update available"
-                : facts.InstalledVersion is { } version ? "v" + version + (string.IsNullOrEmpty(facts.InstalledBranch) ? "" : " " + facts.InstalledBranch) : $"On this {device}"),
+            new(GameVersionRow, facts.UpdateAvailable ? Loc.T("Update available")
+                : facts.InstalledVersion is { } version ? "v" + version + (string.IsNullOrEmpty(facts.InstalledBranch) ? "" : " " + facts.InstalledBranch) : Loc.T("On this {0}", device)),
             new(CloudSavesRow, ""),
-            new(AccountRow, facts.AccountName ?? "Signed in"),
-            new(ModsRow, facts.ModChangesPending ? "Changes apply after reopening" : facts.ModsEnabled ? "On" : "Off"),
+            new(AccountRow, facts.AccountName ?? Loc.T("Signed in")),
+            new(ModsRow, facts.ModChangesPending ? Loc.T("Changes apply after reopening") : facts.ModsEnabled ? Loc.T("On") : Loc.T("Off")),
             new(SettingsRow, ""),
             new(ToolsRow, ToolsScreen.RowValue(facts.UnlockAllQueued)),
             new(AboutRow, facts.AppVersion ?? ""),
         ];
-        return new(EntryKind.Home, "Slay the Spire 2", message ?? (facts.OwnershipConfirmed ? ReadyOfflineText(device) : ReadyText(device)), "Play", rows, failed, true,
+        return new(EntryKind.Home, "Slay the Spire 2", message ?? (facts.OwnershipConfirmed ? ReadyOfflineText(device) : ReadyText(device)), Loc.T("Play"), rows, failed, true,
             facts.CodeModsOn ? facts.SteamMultiplayer : null);
     }
 }

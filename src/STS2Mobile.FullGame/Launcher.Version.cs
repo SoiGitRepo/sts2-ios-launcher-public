@@ -82,7 +82,7 @@ public partial class Launcher
         catch (Exception error) when (error is TypeLoadException or MissingMemberException or ReflectionTypeLoadException or FileNotFoundException or BadImageFormatException)
         {
             GD.PushError("The game could not be loaded: " + error);
-            _noGameReason = $"This game version does not run with this app ({error.GetType().Name}). Download another version.";
+            _noGameReason = Loc.T("This game version does not run with this app ({0}). Download another version.", error.GetType().Name);
             return null;
         }
     }

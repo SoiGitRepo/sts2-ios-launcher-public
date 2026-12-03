@@ -17,6 +17,7 @@ The app is built either by each person on their own Mac or by this repository's 
 In the main pack (`FullGame.pck`), the launcher's typefaces, each under the SIL Open Font License 1.1, with its license text beside it in the pack and in `src/STS2Mobile.FullGame/fonts/` (tracked, from Google Fonts' repository):
 
 - Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (their Project Authors, for the Braille Institute of America).
+- Noto Sans SC (Google and the Noto Project Authors), the launcher's fallback font for Chinese text: SIL Open Font License 1.1. Notice: `src/STS2Mobile.FullGame/fonts/NotoSansSC-OFL.txt`.
 
 In `Frameworks/STS2Mobile.FullGame.framework` (the .NET code, the Mono runtime and the texture encoder):
 

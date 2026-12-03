@@ -109,13 +109,6 @@
           "sts2": "[1.0.0, )"
         }
       },
-      "platformmod": {
-        "type": "Project",
-        "dependencies": {
-          "0Harmony": "[1.0.0, )",
-          "sts2": "[1.0.0, )"
-        }
-      },
       "sts2": {
         "type": "Project"
       },

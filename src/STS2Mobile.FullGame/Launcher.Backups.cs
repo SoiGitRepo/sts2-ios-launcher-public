@@ -106,19 +106,19 @@ public partial class Launcher
             var entry = await Task.Run(() => new SaveBackupStore(userRoot).CreateManualBackup(account, DateTime.UtcNow), attempt);
             if (entry == null)
             {
-                _view.SetNotice(Notice.Failure("No saves to back up", $"There are no saves for this account on this {LauncherTheme.DeviceNoun()} yet."));
+                _view.SetNotice(Notice.Failure("No saves to back up", Loc.T("There are no saves for this account on this {0} yet.", LauncherTheme.DeviceNoun())));
             }
             else
             {
                 GD.Print($"Manual save backup created: {entry.Id} ({entry.Files} files, {entry.TotalBytes} bytes).");
                 _view.SetNotice(Notice.Success("Backup created",
-                    $"Saved {entry.Files} {(entry.Files == 1 ? "file" : "files")} ({entry.Profiles} {(entry.Profiles == 1 ? "profile" : "profiles")})."));
+                    Loc.T("Saved {0} {1} ({2} {3}).", entry.Files, entry.Files == 1 ? Loc.T("file") : Loc.T("files"), entry.Profiles, entry.Profiles == 1 ? Loc.T("profile") : Loc.T("profiles"))));
             }
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             GD.PushError("Manual save backup failed: " + error);
-            _view.SetNotice(Notice.Failure("Backup failed", $"Could not create a backup ({error.GetType().Name})."));
+            _view.SetNotice(Notice.Failure("Backup failed", Loc.T("Could not create a backup ({0}).", error.GetType().Name)));
         }
         await OpenBackupsAsync(preserveNotice: true);
     }
@@ -140,21 +140,21 @@ public partial class Launcher
             var result = await Task.Run(() => SaveArchive.Export(userRoot, account, outputFolder, DateTime.UtcNow), attempt);
             if (result == null)
             {
-                _view.SetNotice(Notice.Failure("No saves to export", $"There are no saves for this account on this {LauncherTheme.DeviceNoun()} yet."));
+                _view.SetNotice(Notice.Failure("No saves to export", Loc.T("There are no saves for this account on this {0} yet.", LauncherTheme.DeviceNoun())));
             }
             else
             {
                 bool shown = ShareSheet.Open(result.ArchivePath);
                 GD.Print($"Save archive exported: {Path.GetFileName(result.ArchivePath)} ({result.Files} files, {result.ArchiveBytes} bytes); share sheet opened: {shown}.");
                 _view.SetNotice(shown
-                    ? Notice.Success("Export ready", $"Opened the share sheet for {Path.GetFileName(result.ArchivePath)} ({result.Files} {(result.Files == 1 ? "file" : "files")}).")
+                    ? Notice.Success("Export ready", Loc.T("Opened the share sheet for {0} ({1} {2}).", Path.GetFileName(result.ArchivePath), result.Files, result.Files == 1 ? Loc.T("file") : Loc.T("files")))
                     : Notice.Failure("Saves not shared", "The share sheet could not be shown. Try again."));
             }
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             GD.PushError("Save export failed: " + error);
-            _view.SetNotice(Notice.Failure("Export failed", $"Could not export saves ({error.GetType().Name})."));
+            _view.SetNotice(Notice.Failure("Export failed", Loc.T("Could not export saves ({0}).", error.GetType().Name)));
         }
         await OpenBackupsAsync(preserveNotice: true);
     }
@@ -198,20 +198,20 @@ public partial class Launcher
             catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
             {
                 GD.Print("Save archive refused: ", error.Message);
-                _view.SetNotice(Notice.Failure("Saves not imported", error.Message + " Your current saves were left unchanged."));
+                _view.SetNotice(Notice.Failure("Saves not imported", error.Message + Loc.T(" Your current saves were left unchanged.")));
                 await OpenBackupsAsync(preserveNotice: true);
                 return;
             }
 
             string accountNote = inspection.ArchiveAccount != null && inspection.ArchiveAccount != account
-                ? "\nThis zip came from a different Steam account folder and will be imported into your current account."
+                ? Loc.T("\nThis zip came from a different Steam account folder and will be imported into your current account.")
                 : "";
-            string question = $"Import saves from this zip?\n"
-                + $"{inspection.Files} {(inspection.Files == 1 ? "file" : "files")}, {inspection.Profiles} {(inspection.Profiles == 1 ? "profile" : "profiles")}, "
-                + $"{inspection.FinishedRuns} finished runs ({AppStorage.FormatBytes(inspection.UncompressedBytes)})"
-                + (inspection.HasModded ? ", including modded saves" : "") + "."
-                + accountNote
-                + "\nYour current saves are automatically backed up first so you can undo this at any time. Your device settings stay unchanged.";
+            string question = Loc.T("Import saves from this zip?\n")
+                + Loc.T("{0} {1}, {2} {3}, {4} finished runs ({5}){6}.{7}\nYour current saves are automatically backed up first so you can undo this at any time. Your device settings stay unchanged.",
+                    inspection.Files, inspection.Files == 1 ? Loc.T("file") : Loc.T("files"),
+                    inspection.Profiles, inspection.Profiles == 1 ? Loc.T("profile") : Loc.T("profiles"),
+                    inspection.FinishedRuns, AppStorage.FormatBytes(inspection.UncompressedBytes),
+                    inspection.HasModded ? Loc.T(", including modded saves") : "", accountNote);
 
             if (!await AskBackupConfirmAsync(question, "Import saves", attempt))
             {
@@ -225,15 +225,15 @@ public partial class Launcher
             {
                 var result = await Task.Run(() => SaveArchive.Import(userRoot, account, archivePath, DateTime.UtcNow), attempt);
                 GD.Print($"Save archive imported: {result.FilesImported} files; safety backup {result.SafetyBackupId ?? "none"}.");
-                string safety = result.SafetyBackupId != null ? " Your previous saves were saved as a new backup." : "";
+                string safety = result.SafetyBackupId != null ? Loc.T(" Your previous saves were saved as a new backup.") : "";
                 _view.SetNotice(Notice.Success("Saves imported",
-                    $"Imported {result.FilesImported} {(result.FilesImported == 1 ? "file" : "files")}.{safety}"));
+                    Loc.T("Imported {0} {1}.{2}", result.FilesImported, result.FilesImported == 1 ? Loc.T("file") : Loc.T("files"), safety)));
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
                 GD.PushError("Save archive import failed: " + error);
                 _view.SetNotice(Notice.Failure("Import failed",
-                    $"The saves archive could not be imported ({error.GetType().Name}). Your current saves were left unchanged."));
+                    Loc.T("The saves archive could not be imported ({0}). Your current saves were left unchanged.", error.GetType().Name)));
             }
             await OpenBackupsAsync(preserveNotice: true);
         }
@@ -263,8 +263,8 @@ public partial class Launcher
             return;
         }
 
-        string question = $"Restore \"{SaveBackupStore.DescribeKind(entry.Kind)}\" from {entry.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm}?\n"
-            + "Your current saves are automatically backed up first so you can undo this at any time. Your device settings stay unchanged.";
+        string question = Loc.T("Restore \"{0}\" from {1}?\nYour current saves are automatically backed up first so you can undo this at any time. Your device settings stay unchanged.",
+            SaveBackupStore.DescribeKind(entry.Kind), entry.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
         if (!await AskBackupConfirmAsync(question, "Restore backup", attempt))
         {
             _view.ShowBackupDetail(entry);
@@ -277,15 +277,15 @@ public partial class Launcher
         {
             var result = await Task.Run(() => new SaveBackupStore(userRoot).Restore(account, entry.Id, DateTime.UtcNow), attempt);
             GD.Print($"Backup restored: {result.RestoredId} ({result.FilesRestored} files); safety backup {result.SafetyBackupId ?? "none"}.");
-            string safety = result.SafetyBackupId != null ? " Your previous saves were saved as a new backup." : "";
+            string safety = result.SafetyBackupId != null ? Loc.T(" Your previous saves were saved as a new backup.") : "";
             _view.SetNotice(Notice.Success("Backup restored",
-                $"Restored {result.FilesRestored} {(result.FilesRestored == 1 ? "file" : "files")} from {SaveBackupStore.DescribeKind(entry.Kind)}.{safety}"));
+                Loc.T("Restored {0} {1} from {2}.{3}", result.FilesRestored, result.FilesRestored == 1 ? Loc.T("file") : Loc.T("files"), SaveBackupStore.DescribeKind(entry.Kind), safety)));
             await OpenBackupsAsync(preserveNotice: true);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             GD.PushError("Backup restore failed: " + error);
-            _view.SetNotice(Notice.Failure("Restore failed", $"The backup could not be restored ({error.GetType().Name}). Your current saves were left unchanged."));
+            _view.SetNotice(Notice.Failure("Restore failed", Loc.T("The backup could not be restored ({0}). Your current saves were left unchanged.", error.GetType().Name)));
             _view.ShowBackupDetail(entry);
         }
     }
@@ -293,8 +293,8 @@ public partial class Launcher
     private async Task DeleteSelectedBackupAsync(CancellationToken attempt)
     {
         if (_selectedBackup is not { } entry) return;
-        string question = $"Delete backup \"{SaveBackupStore.DescribeKind(entry.Kind)}\" from {entry.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm}?\n"
-            + "This frees disk space and cannot be undone. Your live saves are not affected.";
+        string question = Loc.T("Delete backup \"{0}\" from {1}?\nThis frees disk space and cannot be undone. Your live saves are not affected.",
+            SaveBackupStore.DescribeKind(entry.Kind), entry.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
         if (!await AskBackupConfirmAsync(question, "Delete backup", attempt))
         {
             _view.ShowBackupDetail(entry);
@@ -306,13 +306,13 @@ public partial class Launcher
         {
             await Task.Run(() => new SaveBackupStore(userRoot).Delete(entry.Id), attempt);
             GD.Print("Backup deleted: ", entry.Id);
-            _view.SetNotice(Notice.Success("Backup deleted", $"Removed backup from {entry.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm}."));
+            _view.SetNotice(Notice.Success("Backup deleted", Loc.T("Removed backup from {0}.", entry.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))));
             await OpenBackupsAsync(preserveNotice: true);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             GD.PushError("Backup delete failed: " + error);
-            _view.SetNotice(Notice.Failure("Could not delete backup", $"The backup could not be deleted ({error.GetType().Name})."));
+            _view.SetNotice(Notice.Failure("Could not delete backup", Loc.T("The backup could not be deleted ({0}).", error.GetType().Name)));
             _view.ShowBackupDetail(entry);
         }
     }

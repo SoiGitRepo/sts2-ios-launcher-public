@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using STS2Mobile.Platform;
 
 namespace STS2Mobile.FullGame;
 
@@ -83,7 +84,7 @@ public sealed partial class LauncherView
 
         if (rows.Count > 0)
         {
-            var group = LauncherControls.Section($"Results ({rows.Count})", out var listRows);
+            var group = LauncherControls.Section(Loc.T("Results ({0})", rows.Count), out var listRows);
             for (int i = 0; i < rows.Count; i++)
             {
                 if (i > 0) listRows.AddChild(LauncherControls.InsetDivider(32));

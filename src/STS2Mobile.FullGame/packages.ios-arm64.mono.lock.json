@@ -87,6 +87,7 @@
         "type": "Project",
         "dependencies": {
           "STS2Mobile.GamePatcher": "[1.0.0, )",
+          "STS2Mobile.Platform": "[1.0.0, )",
           "STS2Mobile.Steam": "[1.0.0, )"
         }
       },

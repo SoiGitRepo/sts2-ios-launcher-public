@@ -18,6 +18,7 @@ public partial class Launcher
     {
         _view.SettingsRequested += () => ShowSettings();
         _view.AppearanceSelected += SetAppearance;
+        _view.LanguageSelected += SetLanguage;
         _view.StartInPortraitSelected += startInPortrait => UpdateGraphics(s => SettingsScreen.WithStartInPortrait(s, startInPortrait));
         _view.ScreenFitSelected += fit => UpdateGraphics(s => s with { ScreenFit = fit });
         _view.BatteryPresetSelected += index => UpdateGraphics(s => SettingsScreen.WithBatteryPresetIndex(s, index));
@@ -32,7 +33,7 @@ public partial class Launcher
         LauncherAppearanceMode appearance = LauncherTheme.SavedMode;
         PhoneGraphicsSettings graphics = PhoneGraphicsSettings.Load(GraphicsSettingsPath);
         double appliedFactor = DevicePower.RenderScale();
-        _view.ShowSettings(appearance, graphics, appliedFactor, preserveScroll);
+        _view.ShowSettings(appearance, graphics, appliedFactor, Loc.Read(LauncherFolder), preserveScroll);
     }
 
     private void SetAppearance(LauncherAppearanceMode mode)
@@ -54,6 +55,26 @@ public partial class Launcher
             _view.SetNotice(Notice.Failure("Settings unchanged", "The appearance choice could not be saved. Try again."));
             ShowSettings(preserveScroll: scroll);
         }
+    }
+
+    /// <summary>Saves the language choice and redraws the current screen in it.</summary>
+    private void SetLanguage(LauncherLanguage language)
+    {
+        if (language == Loc.Read(LauncherFolder)) return;
+        int scroll = _view.ScrollPosition;
+        try
+        {
+            Loc.Write(LauncherFolder, language);
+            Loc.Apply(language, OS.GetLocale());
+            _view.SetNotice(null);
+            GD.Print($"Language saved: {Loc.Format(language)}.");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            GD.PushError("Language was not saved: " + error.Message);
+            _view.SetNotice(Notice.Failure(Loc.T("Settings unchanged"), Loc.T("The setting could not be saved. Try again.")));
+        }
+        ShowSettings(preserveScroll: scroll);
     }
 
     private void UpdateGraphics(Func<PhoneGraphicsSettings, PhoneGraphicsSettings> change)

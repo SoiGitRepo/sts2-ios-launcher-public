@@ -64,7 +64,7 @@ public sealed partial class LauncherView
 
         var headerRow = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         headerRow.AddThemeConstantOverride("separation", 14);
-        var onDevice = LauncherTheme.Text($"On this {device}", LauncherTheme.BodyStrong, LauncherTheme.RowTitleSize, LauncherTheme.Ink);
+        var onDevice = LauncherTheme.Text(Loc.T("On this {0}", device), LauncherTheme.BodyStrong, LauncherTheme.RowTitleSize, LauncherTheme.Ink);
         onDevice.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         headerRow.AddChild(onDevice);
         if (!showModdedPicker)
@@ -87,8 +87,8 @@ public sealed partial class LauncherView
         {
             var empty = LauncherTheme.Text(
                 selectedSet == SaveSetKind.Modded
-                    ? $"No modded saves on this {device} yet."
-                    : $"No saves on this {device} yet. Use Get from Steam Cloud to download your PC progress.",
+                    ? Loc.T("No modded saves on this {0} yet.", device)
+                    : Loc.T("No saves on this {0} yet. Use Get from Steam Cloud to download your PC progress.", device),
                 LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
             empty.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             localBox.AddChild(empty);
@@ -102,7 +102,7 @@ public sealed partial class LauncherView
             stats.AddChild(StatCell("Files", active.Files.ToString()));
             localBox.AddChild(stats);
 
-            var changed = LauncherTheme.Text("Last played: " + When(active.LastChanged), LauncherTheme.Figures, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
+            var changed = LauncherTheme.Text(Loc.T("Last played: {0}", When(active.LastChanged)), LauncherTheme.Figures, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
             localBox.AddChild(changed);
         }
         localCard.AddChild(localBox);
@@ -112,7 +112,8 @@ public sealed partial class LauncherView
         if (summary.ModdedIsNewer && selectedSet == SaveSetKind.Standard)
         {
             _cloudSection.AddChild(LauncherControls.FooterNote(
-                $"Your latest play is in Modded saves ({When(summary.Modded.LastChanged)}). Standard saves were last changed {When(summary.Standard.LastChanged)}. Switch to Modded saves above if you want to upload modded progress."));
+                Loc.T("Your latest play is in Modded saves ({0}). Standard saves were last changed {1}. Switch to Modded saves above if you want to upload modded progress.",
+                    When(summary.Modded.LastChanged), When(summary.Standard.LastChanged))));
         }
         else if (selectedSet == SaveSetKind.Modded)
         {
@@ -135,7 +136,7 @@ public sealed partial class LauncherView
         var sendRow = LauncherControls.MakeGroupedRow(
             CloudSendLabel,
             CloudSendLabel,
-            selectedSet == SaveSetKind.Modded ? "Upload Modded profile saves to Steam Cloud" : $"Upload saves on this {device} to Steam Cloud",
+            selectedSet == SaveSetKind.Modded ? Loc.T("Upload Modded profile saves to Steam Cloud") : Loc.T("Upload saves on this {0} to Steam Cloud", device),
             null, null,
             LauncherIconKind.CloudUpload, LauncherTheme.Success, LauncherTheme.OnAccent,
             disclosure: true, destructive: false,
@@ -153,7 +154,7 @@ public sealed partial class LauncherView
             BackupsButtonLabel,
             "Save backups",
             "Back up, export, import, and restore local saves",
-            backupCount == 0 ? "None" : $"{backupCount} saved",
+            backupCount == 0 ? "None" : Loc.T("{0} saved", backupCount),
             backupCount > 0 ? LauncherTheme.InkSecondary : LauncherTheme.InkTertiary,
             LauncherIconKind.Backup, LauncherTheme.NeutralWell, LauncherTheme.OnAccent,
             disclosure: true, destructive: false,
@@ -206,8 +207,8 @@ public sealed partial class LauncherView
         }
 
         _cloudSame.Text = comparison.InSync
-            ? "Both sides hold identical saves."
-            : $"Identical on both sides: {comparison.Same} {(comparison.Same == 1 ? "file" : "files")}.";
+            ? Loc.T("Both sides hold identical saves.")
+            : Loc.T("Identical on both sides: {0} {1}.", comparison.Same, comparison.Same == 1 ? Loc.T("file") : Loc.T("files"));
         if (!_refreshingTheme)
         {
             GD.Print($"Cloud saves compared: here {comparison.LocalFiles} files, newest {When(comparison.LocalNewest)}; Steam Cloud {comparison.CloudFiles} files, newest {When(comparison.CloudNewest)}; "

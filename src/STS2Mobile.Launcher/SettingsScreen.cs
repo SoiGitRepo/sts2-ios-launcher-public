@@ -9,36 +9,36 @@ namespace STS2Mobile.Launcher;
 /// </summary>
 public static class SettingsScreen
 {
-    public const string Heading = "Settings";
-    public const string AppearanceSection = "Appearance";
-    public const string DisplaySection = "Display & orientation";
-    public const string PerformanceSection = "Performance & battery";
+    public static string Heading => Loc.T("Settings");
+    public static string AppearanceSection => Loc.T("Appearance");
+    public static string DisplaySection => Loc.T("Display & orientation");
+    public static string PerformanceSection => Loc.T("Performance & battery");
 
-    public const string AppearanceFooter = "Follows iOS Appearance when set to System. Changes apply right away.";
+    public static string AppearanceFooter => Loc.T("Follows iOS Appearance when set to System. Changes apply right away.");
 
-    public static readonly string[] AppearanceOptions = ["System", "Light", "Dark"];
-    public static readonly string[] OrientationOptions = ["Start in Landscape", "Start in Portrait"];
-    public static readonly string[] ScreenFitOptions = ["Safe area", "Full screen"];
-    public static readonly string[] PresetOptions = ["Off", "Balanced", "Maximum"];
-    public static readonly string[] PresetOptionsWithCustom = ["Off", "Balanced", "Maximum", "Custom"];
-    public static readonly string[] ResolutionOptions = ["100%", "83%", "67%"];
+    public static string[] AppearanceOptions => [Loc.T("System"), Loc.T("Light"), Loc.T("Dark")];
+    public static string[] OrientationOptions => [Loc.T("Start in Landscape"), Loc.T("Start in Portrait")];
+    public static string[] ScreenFitOptions => [Loc.T("Safe area"), Loc.T("Full screen")];
+    public static string[] PresetOptions => [Loc.T("Off"), Loc.T("Balanced"), Loc.T("Maximum")];
+    public static string[] PresetOptionsWithCustom => [Loc.T("Off"), Loc.T("Balanced"), Loc.T("Maximum"), Loc.T("Custom")];
+    public static string[] ResolutionOptions => ["100%", "83%", "67%"];
 
-    public const string LowerIdleButton = "Lower FPS when idle";
-    public const string CoolDownButton = "Cool down when hot";
-    public const string LowerIdleSubtitle = "Drops to 30 fps while you are not touching the screen";
-    public const string ResolutionPendingNote = "Reopen to apply";
-    public const string PerformanceFooter =
-        "Battery saver presets update the choices below together. Render resolution is read when the app opens, so a change takes effect after reopening the app.";
+    public static string LowerIdleButton => Loc.T("Lower FPS when idle");
+    public static string CoolDownButton => Loc.T("Cool down when hot");
+    public static string LowerIdleSubtitle => Loc.T("Drops to 30 fps while you are not touching the screen");
+    public static string ResolutionPendingNote => Loc.T("Reopen to apply");
+    public static string PerformanceFooter =>
+        Loc.T("Battery saver presets update the choices below together. Render resolution is read when the app opens, so a change takes effect after reopening the app.");
 
     public static string CoolDownSubtitle(string device = "iPhone") =>
-        $"Lowers frame rate when this {device} gets warm";
+        Loc.T("Lowers frame rate when this {0} gets warm", device);
 
     public static string DisplayFooter(PhoneGraphicsSettings settings) =>
         settings.StartInPortrait
-            ? "Screen fit applies when playing in landscape. You can also switch Portrait Mode and Screen Fit live in-game under Settings > Graphics."
+            ? Loc.T("Screen fit applies when playing in landscape. You can also switch Portrait Mode and Screen Fit live in-game under Settings > Graphics.")
             : settings.ScreenFit == ScreenFit.FullScreen
-                ? "Full screen stretches landscape edge-to-edge across the entire display; HUD edges may sit near the notch or rounded corners. You can also switch live in-game under Settings > Graphics."
-                : "Safe area adds black side bars beside the notch or Dynamic Island so nothing at the edges is clipped. You can also switch live in-game under Settings > Graphics.";
+                ? Loc.T("Full screen stretches landscape edge-to-edge across the entire display; HUD edges may sit near the notch or rounded corners. You can also switch live in-game under Settings > Graphics.")
+                : Loc.T("Safe area adds black side bars beside the notch or Dynamic Island so nothing at the edges is clipped. You can also switch live in-game under Settings > Graphics.");
 
     public static string[] BatteryPresetOptions(PhoneGraphicsSettings settings) =>
         settings.Preset == BatteryPreset.Custom ? PresetOptionsWithCustom : PresetOptions;
@@ -85,7 +85,9 @@ public static class SettingsScreen
     };
 
     public static string Summary(LauncherAppearanceMode appearance, PhoneGraphicsSettings settings) =>
-        $"Appearance {LauncherAppearance.Label(appearance)}, {(settings.StartInPortrait ? "Start in Portrait" : "Start in Landscape")}, "
-        + $"Screen fit {(settings.ScreenFit == ScreenFit.FullScreen ? "Full screen" : "Safe area")}, "
-        + $"Battery saver {settings.Preset}.";
+        Loc.T("Appearance {0}, {1}, Screen fit {2}, Battery saver {3}.",
+            LauncherAppearance.Label(appearance),
+            settings.StartInPortrait ? Loc.T("Start in Portrait") : Loc.T("Start in Landscape"),
+            settings.ScreenFit == ScreenFit.FullScreen ? Loc.T("Full screen") : Loc.T("Safe area"),
+            Loc.T(settings.Preset.ToString()));
 }

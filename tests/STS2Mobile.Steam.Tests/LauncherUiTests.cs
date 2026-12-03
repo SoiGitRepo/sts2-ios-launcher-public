@@ -17,7 +17,7 @@ public sealed class LauncherUiTests
     [InlineData("Add code mod", LauncherChoiceTone.Caution)]
     [InlineData("Add code mods", LauncherChoiceTone.Caution)]
     [InlineData("Allow relay", LauncherChoiceTone.Caution)]
-    [InlineData(ToolsScreen.ConfirmLabel, LauncherChoiceTone.Caution)]
+    [InlineData("Back up and unlock all", LauncherChoiceTone.Caution)]
     [InlineData("Download", LauncherChoiceTone.Primary)]
     [InlineData("Restore backup", LauncherChoiceTone.Primary)]
     [InlineData("Play without mods", LauncherChoiceTone.Primary)]

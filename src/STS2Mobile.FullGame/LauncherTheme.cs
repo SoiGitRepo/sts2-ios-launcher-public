@@ -282,7 +282,7 @@ public static class LauncherTheme
 
     public static Label Text(string text, Font font, int size, Color color)
     {
-        var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label { Text = Loc.T(text), MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontOverride("font", font);
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color);
@@ -293,7 +293,7 @@ public static class LauncherTheme
     {
         var button = new Godot.Button
         {
-            Text = text,
+            Text = Loc.T(text),
             ThemeTypeVariation = variation,
             CustomMinimumSize = new Vector2(0, TouchHeight),
             MouseFilter = Control.MouseFilterEnum.Pass,
@@ -336,16 +336,22 @@ public static class LauncherTheme
             if (font == null) GD.PushWarning("Launcher font missing, using the engine's: " + name);
             return font ?? ThemeDB.FallbackFont;
         }
+        // The vendored Latin fonts have no CJK glyphs: the bundled Noto Sans SC draws them, at the same weight as the Latin text.
+        Font chinese = Load("res://fonts/NotoSansSC.ttf");
         Font body = Load("res://fonts/AtkinsonHyperlegibleNext.ttf");
         Font figures = Load("res://fonts/AtkinsonHyperlegibleMono.ttf");
-        return new Fonts(Weight(body, 700), Weight(body, 400), Weight(body, 650), Weight(figures, 450));
+        return new Fonts(Weight(body, 700, chinese), Weight(body, 400, chinese), Weight(body, 650, chinese), Weight(figures, 450, chinese));
     }
 
-    private static Font Weight(Font font, int weight)
+    private static Font Weight(Font font, int weight, Font chinese)
     {
-        if (font is not FontFile) return font;
         long tag = TextServerManager.GetPrimaryInterface().NameToTag("wght");
-        return new FontVariation { BaseFont = font, VariationOpentype = new Godot.Collections.Dictionary { { tag, weight } } };
+        return new FontVariation
+        {
+            BaseFont = font,
+            VariationOpentype = new Godot.Collections.Dictionary { { tag, weight } },
+            Fallbacks = [new FontVariation { BaseFont = chinese, VariationOpentype = new Godot.Collections.Dictionary { { tag, weight } } }],
+        };
     }
 
     private static void StyleButton(Theme theme, string type, Color fill, Color border, Color text, int size, Color pressedFill, int borderWidth = 0)

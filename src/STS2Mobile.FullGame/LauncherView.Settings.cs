@@ -15,6 +15,7 @@ public sealed partial class LauncherView
 
     public event Action? SettingsRequested;
     public event Action<LauncherAppearanceMode>? AppearanceSelected;
+    public event Action<LauncherLanguage>? LanguageSelected;
     public event Action<bool>? StartInPortraitSelected;
     public event Action<ScreenFit>? ScreenFitSelected;
     public event Action<int>? BatteryPresetSelected;
@@ -30,12 +31,12 @@ public sealed partial class LauncherView
         return [_settingsSection];
     }
 
-    public void ShowSettings(LauncherAppearanceMode appearance, PhoneGraphicsSettings graphics, double appliedFactor, int? preserveScroll = null)
+    public void ShowSettings(LauncherAppearanceMode appearance, PhoneGraphicsSettings graphics, double appliedFactor, LauncherLanguage language, int? preserveScroll = null)
     {
         _dynamicButtons.Clear();
         ClearChildren(_settingsSection);
 
-        // 1. Appearance
+        // 1. Appearance and language
         var appearanceGroup = LauncherControls.Section(SettingsScreen.AppearanceSection, out var appearanceRows, SettingsScreen.AppearanceFooter);
         appearanceRows.AddChild(MakePickerBlock(
             title: null,
@@ -43,6 +44,18 @@ public sealed partial class LauncherView
             SettingsScreen.AppearanceOptions,
             (int)appearance,
             index => AppearanceSelected?.Invoke(SettingsScreen.AppearanceForIndex(index))));
+        appearanceRows.AddChild(LauncherControls.InsetDivider(32));
+        appearanceRows.AddChild(MakePickerBlock(
+            title: Loc.T("Language"),
+            trailingNote: null,
+            [Loc.Label(LauncherLanguage.System), Loc.Label(LauncherLanguage.English), Loc.Label(LauncherLanguage.Chinese)],
+            (int)language,
+            index => LanguageSelected?.Invoke(index switch
+            {
+                1 => LauncherLanguage.English,
+                2 => LauncherLanguage.Chinese,
+                _ => LauncherLanguage.System,
+            })));
         _settingsSection.AddChild(appearanceGroup);
 
         // 2. Display & orientation
@@ -102,7 +115,7 @@ public sealed partial class LauncherView
 
         Show(null, "", form: false, navTitle: SettingsScreen.Heading, visible: [_settingsSection, _back],
             logOverride: SettingsScreen.Summary(appearance, graphics), preserveScroll: preserveScroll);
-        _lastDynamicRebuild = () => ShowSettings(appearance, graphics, appliedFactor);
+        _lastDynamicRebuild = () => ShowSettings(appearance, graphics, appliedFactor, language);
     }
 
     private MarginContainer MakePickerBlock(string? title, string? trailingNote, IReadOnlyList<string> options, int selectedIndex, Action<int> onSelect)

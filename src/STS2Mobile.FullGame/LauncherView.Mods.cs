@@ -39,12 +39,11 @@ public sealed partial class LauncherView
     }
 
     /// <param name="lastStartStopped">Why the last start with mods did not reach the main menu, when it did not.</param>
-    /// <param name="lastStartRefused">Connections the app refused at the last start that no mod is named for.</param>
     /// <param name="canShareLog">The game's log from the launch before can be shared.</param>
     /// <param name="signInNote">What a code mod can do with the Steam sign-in on this device, when that needs saying.</param>
     /// <param name="preserveScroll">Scroll offset to keep across in-place toggle or dependency rebuilds.</param>
     public void ShowMods(IReadOnlyList<ModLibraryItem> mods, bool enabled, bool pending, string? refusal = null, bool canGoBack = true, bool fromWorkshop = false,
-        string? lastStartStopped = null, string? lastStartRefused = null, bool canShareLog = false, string? signInNote = null, int? preserveScroll = null)
+        string? lastStartStopped = null, bool canShareLog = false, string? signInNote = null, int? preserveScroll = null)
     {
         _dynamicButtons.Clear();
         ClearChildren(_modsSection);
@@ -88,13 +87,6 @@ public sealed partial class LauncherView
             _modsSection.AddChild(LauncherControls.MakeCalloutCard(
                 "Last start stopped early", lastStartStopped,
                 LauncherIconKind.Error, LauncherTheme.DestructiveFill, LauncherTheme.DestructiveText));
-        }
-
-        if (lastStartRefused != null)
-        {
-            _modsSection.AddChild(LauncherControls.MakeCalloutCard(
-                "Blocked network connections", lastStartRefused,
-                LauncherIconKind.Warning, LauncherTheme.AccentFill, LauncherTheme.Accent));
         }
 
         if (signInNote != null)
@@ -149,7 +141,7 @@ public sealed partial class LauncherView
         }
         else
         {
-            var listGroup = LauncherControls.Section($"Installed mods ({mods.Count})", out var listRows);
+            var listGroup = LauncherControls.Section(Loc.T("Installed mods ({0})", mods.Count), out var listRows);
             for (int i = 0; i < mods.Count; i++)
             {
                 if (i > 0) listRows.AddChild(LauncherControls.InsetDivider(32));
@@ -188,11 +180,10 @@ public sealed partial class LauncherView
             GD.Print("Mods list: ", string.Join("; ", mods.Select(mod => mod.Id + " = " + mod.Status + string.Concat(mod.Issues.Select(issue => " [" + issue.Text + "]"))
                 + (mod.OffInGame ? " [" + OffInGameText + "]" : "") + (mod.LastStart is { } last ? " {" + last.Text + "}" : ""))));
             if (lastStartStopped != null) GD.Print("Mods last start: ", lastStartStopped);
-            if (lastStartRefused != null) GD.Print("Mods last start: ", lastStartRefused);
             if (signInNote != null) GD.Print("Mods sign-in: ", signInNote);
         }
         Show(null, "", form: false, navTitle: "Mods", visible: visible.ToArray(), logOverride: status, preserveScroll: preserveScroll);
-        _lastDynamicRebuild = () => ShowMods(mods, enabled, pending, refusal, canGoBack, fromWorkshop, lastStartStopped, lastStartRefused, canShareLog, signInNote);
+        _lastDynamicRebuild = () => ShowMods(mods, enabled, pending, refusal, canGoBack, fromWorkshop, lastStartStopped, canShareLog, signInNote);
     }
 
     private const string OffInGameText = "Off in the game's Settings > Mods, so the game skips it. Turn it on there to load it.";
@@ -298,7 +289,7 @@ public sealed partial class LauncherView
         var deleteRow = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.End };
         var delControl = LauncherControls.MakeActionPillButton(
             "Delete " + id,
-            "Delete " + mod.Name,
+            Loc.T("Delete {0}", mod.Name),
             LauncherTheme.DestructiveFill,
             LauncherTheme.DestructiveText,
             LauncherIconKind.Trash,
