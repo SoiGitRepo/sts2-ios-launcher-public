@@ -255,9 +255,9 @@ public static class ModPackageImport
             foreach (var placement in placements)
                 if (placement.Decision != null) permissions.Write(placement.Mod.Id, placement.Decision);
             string[] ids = [.. placements.Select(placement => placement.Mod.Id)];
-            return new(ModImportStatus.Installed, ids, (ids.Length == 1
-                ? $"{ids[0]} was added. It is prepared when the game next starts." : $"{Join(ids)} were added. They are prepared when the game next starts.")
-                + (omitted > 0 ? $" Removed {omitted} known export-only files from {(ids.Length == 1 ? "its prepared pack" : "their prepared packs")}." : ""));
+            return new(ModImportStatus.Installed, ids, Loc.T(ids.Length == 1
+                ? "{0} was added. It is prepared when the game next starts." : "{0} were added. They are prepared when the game next starts.", ids.Length == 1 ? ids[0] : Join(ids))
+                + (omitted > 0 ? Loc.T(ids.Length == 1 ? " Removed {0} known export-only files from its prepared pack." : " Removed {0} known export-only files from their prepared packs.", omitted) : ""));
         }
         finally
         {

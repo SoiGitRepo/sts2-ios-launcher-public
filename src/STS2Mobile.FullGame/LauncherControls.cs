@@ -564,7 +564,7 @@ public static class LauncherControls
                 Root.AddChild(toggleControl);
             }
 
-            _pasteButton = MakeAccessoryTextButton("Paste", PasteFromClipboard);
+            _pasteButton = MakeAccessoryTextButton(Loc.T("Paste"), PasteFromClipboard);
             Root.AddChild(_pasteButton);
         }
 

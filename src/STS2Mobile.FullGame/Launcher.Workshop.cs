@@ -306,8 +306,8 @@ public partial class Launcher
                 finished++;
             }
             if (finished == downloads.Count)
-                _view.SetNotice(Notice.Success(downloads.All(download => here.Contains(download.Item.Id)) ? "Mods updated" : added.Count == 1 ? "Mod added" : "Mods added",
-                    string.Join(", ", added) + (added.Count == 1 ? " is" : " are") + " installed. The Mods screen shows when the change applies."));
+                _view.SetNotice(Notice.Success(downloads.All(download => here.Contains(download.Item.Id)) ? Loc.T("Mods updated") : added.Count == 1 ? Loc.T("Mod added") : Loc.T("Mods added"),
+                    Loc.T(added.Count == 1 ? "{0} is installed. The Mods screen shows when the change applies." : "{0} are installed. The Mods screen shows when the change applies.", string.Join(", ", added))));
             if (code) await CheckModsAsync();
         }
         finally { _modInstalling = false; }
