@@ -112,7 +112,7 @@ public partial class Launcher
             var lastStart = ModStartRecord.Read(LauncherFolder);
             var offInGame = TryAccountId() is { } account ? GameModList.OffInGame(ProjectSettings.GlobalizePath("user://"), account) : null;
             var items = ModLibrary.Read(ModInputs, selection, ModLaunchSettings.Enabled, _modsPrepared, _modsChanged, Installed?.Version, lastStart, offInGame);
-_view.ShowMods(items, enabled, ModChangesPending, ModChangesNeedReopen, _modRefusal, canGoBack: _modRefusal == null || ModChangesPending && !ModChangesNeedReopen,
+            _view.ShowMods(items, enabled, ModChangesPending, ModChangesNeedReopen, _modRefusal, canGoBack: _modRefusal == null || ModChangesPending && !ModChangesNeedReopen,
                 fromWorkshop: selection.Workshop.Count > 0,
                 lastStartStopped: lastStart?.StopSummary,
                 canShareLog: ShareSheet.Available && GameLog.HasLastLaunch(ProjectSettings.GlobalizePath("user://")), signInNote: SignInNote(items.Any(item => item.HasCode)),

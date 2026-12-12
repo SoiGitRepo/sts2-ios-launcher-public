@@ -31,7 +31,7 @@ public static class ToolsScreen
     public static string ShareGameLogLabel => Loc.T("Share game log");
 
     public static string ClearShaderCacheQuestionFor(string device = "iPhone") =>
-Loc.T("Clear the shader cache on this {0}?\nYou will need to close and reopen the app. Preparing effects for the installed game takes a few minutes.", device);
+        Loc.T("Clear the shader cache on this {0}?\nYou will need to close and reopen the app. Preparing effects for the installed game takes a few minutes.", device);
 
     public static string ShaderCacheCleared(string freedSize) =>
         Loc.T("Shader cache cleared. Freed {0}. Close and reopen the app to prepare effects for the installed game.", freedSize);
@@ -41,7 +41,7 @@ Loc.T("Clear the shader cache on this {0}?\nYou will need to close and reopen th
     /// <summary>Send is the one way the unlocks reach another device's game.</summary>
     public static string CloudWarning => Loc.T("If you play on a computer too and want to keep its progress, do not press Send to Steam Cloud after this: Send would replace the saves in Steam Cloud with these.");
 
-public static string QuestionFor(string device = "iPhone") =>
+    public static string QuestionFor(string device = "iPhone") =>
         Loc.T("Unlock everything when the game starts next?\nYour saves are copied to a backup on this {0} first. The game cannot undo Unlock all, and your progress in Steam Cloud stays as it is unless you press Send.\n", device) + CloudWarning;
 
     public static string Status(UnlockAllState state, string device = "iPhone") => state switch

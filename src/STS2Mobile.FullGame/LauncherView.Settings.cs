@@ -37,7 +37,7 @@ public sealed partial class LauncherView
         _dynamicButtons.Clear();
         ClearChildren(_settingsSection);
 
-// 1. Appearance and language
+        // 1. Appearance and language
         var appearanceGroup = LauncherControls.Section(SettingsScreen.AppearanceSection, out var appearanceRows, SettingsScreen.AppearanceFooter);
         appearanceRows.AddChild(MakePickerBlock(
             title: null,

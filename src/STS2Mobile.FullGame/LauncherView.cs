@@ -432,14 +432,14 @@ public sealed partial class LauncherView
         var idText = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         idText.AddThemeConstantOverride("separation", 6);
         idText.AddChild(LauncherTheme.Text(account, LauncherTheme.BodyStrong, LauncherTheme.CardTitleSize, LauncherTheme.Ink));
-var note = LauncherTheme.Text(Loc.T("Kept encrypted under a key in this {0}'s Keychain. Password is not saved.", device), LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
+        var note = LauncherTheme.Text(Loc.T("Kept encrypted under a key in this {0}'s Keychain. Password is not saved.", device), LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         idText.AddChild(note);
         idRow.AddChild(idText);
         accountCard.AddChild(idRow);
         _accountSection.AddChild(accountCard);
 
-string? lockSub = lockToken && !tokenLocked ? Loc.T("No passcode set on this {0}", device) : null;
+        string? lockSub = lockToken && !tokenLocked ? Loc.T("No passcode set on this {0}", device) : null;
         var security = LauncherControls.Section("Security", out var secRows, SteamAccount.Describe(lockToken, tokenLocked, device));
         var lockRow = LauncherControls.MakeToggleRow(
             SteamAccount.LockButton(lockToken),
@@ -756,7 +756,7 @@ string? lockSub = lockToken && !tokenLocked ? Loc.T("No passcode set on this {0}
             pills.AddChild(LauncherControls.Pill(versionValue, LauncherTheme.AccentFill, LauncherTheme.Accent));
 
         string modsValue = screen.Rows.FirstOrDefault(r => r.Label == EntryScreen.ModsRow)?.Value ?? "";
-        if (modsValue == Loc.T("Changes apply after reopening"))
+        if (modsValue == Loc.T("Changes apply after reopening") || modsValue == Loc.T("Changes apply at Play"))
             pills.AddChild(LauncherControls.Pill("Mods pending", LauncherTheme.AccentFill, LauncherTheme.Accent));
 
         string toolsValue = screen.Rows.FirstOrDefault(r => r.Label == EntryScreen.ToolsRow)?.Value ?? "";
@@ -837,7 +837,7 @@ string? lockSub = lockToken && !tokenLocked ? Loc.T("No passcode set on this {0}
             return (LauncherIconKind.Mods,
                 row.Value == Loc.T("On") ? LauncherTheme.Success : LauncherTheme.NeutralWell,
                 LauncherTheme.OnAccent,
-                row.Value == Loc.T("On") ? LauncherTheme.SuccessText : row.Value == Loc.T("Changes apply after reopening") ? LauncherTheme.Accent : LauncherTheme.InkSecondary);
+                row.Value == Loc.T("On") ? LauncherTheme.SuccessText : row.Value == Loc.T("Changes apply after reopening") || row.Value == Loc.T("Changes apply at Play") ? LauncherTheme.Accent : LauncherTheme.InkSecondary);
         if (row.Label == EntryScreen.AccountRow)
             return (LauncherIconKind.Account, LauncherTheme.NeutralWell, LauncherTheme.OnAccent, LauncherTheme.InkSecondary);
         if (row.Label == EntryScreen.SettingsRow)

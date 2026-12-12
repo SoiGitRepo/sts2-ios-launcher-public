@@ -46,7 +46,7 @@ public sealed record HomeRow(string Label, string Value);
 public sealed record EntryScreen(EntryKind Kind, string Heading, string Status, string PrimaryAction, IReadOnlyList<HomeRow> Rows, bool OfferSignInAgain, bool OfferGameVersion,
     bool? SteamMultiplayer = null)
 {
-public static string DownloadUnderWay => Loc.T("The download stopped before it finished.\nIt carries on from where it was.");
+    public static string DownloadUnderWay => Loc.T("The download stopped before it finished.\nIt carries on from where it was.");
 
     public static string WelcomeText(string device = "iPhone") =>
         Loc.T("Sign in to Steam to verify that you own the game.\nThis app keeps its saves in its own {0} sandbox.", device);
@@ -85,7 +85,7 @@ public static string DownloadUnderWay => Loc.T("The download stopped before it f
             new(GameVersionRow, facts.UpdateAvailable ? Loc.T("Update available")
                 : facts.InstalledVersion is { } version ? "v" + version + (string.IsNullOrEmpty(facts.InstalledBranch) ? "" : " " + facts.InstalledBranch) : Loc.T("On this {0}", device)),
             new(CloudSavesRow, ""),
-new(AccountRow, facts.AccountName ?? Loc.T("Signed in")),
+            new(AccountRow, facts.AccountName ?? Loc.T("Signed in")),
             new(ModsRow, facts.ModChangesPending ? (facts.ModChangesNeedReopen ? Loc.T("Changes apply after reopening") : Loc.T("Changes apply at Play")) : facts.ModsEnabled ? Loc.T("On") : Loc.T("Off")),
             new(SettingsRow, ""),
             new(ToolsRow, ToolsScreen.RowValue(facts.UnlockAllQueued)),

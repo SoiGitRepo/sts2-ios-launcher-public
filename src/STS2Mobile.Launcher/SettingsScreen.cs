@@ -23,7 +23,7 @@ public static class SettingsScreen
     public static string[] PresetOptionsWithCustom => [Loc.T("Off"), Loc.T("Balanced"), Loc.T("Maximum"), Loc.T("Custom")];
     public static string[] ResolutionOptions => ["100%", "83%", "67%"];
 
-public static string HapticsButton => Loc.T("In-game haptics");
+    public static string HapticsButton => Loc.T("In-game haptics");
     public static string HapticsSubtitle => Loc.T("Taptic feedback for cards, choices, purchases, and the map");
     public static string LowerIdleButton => Loc.T("Lower FPS when idle");
     public static string CoolDownButton => Loc.T("Cool down when hot");
@@ -40,7 +40,7 @@ public static string HapticsButton => Loc.T("In-game haptics");
 
     public static string ScreenFitHelp(PhoneGraphicsSettings settings) =>
         settings.StartInPortrait
-? Loc.T("Applies when playing in landscape. Safe area adds black side bars beside the notch or Dynamic Island; Full screen stretches edge-to-edge.")
+            ? Loc.T("Applies when playing in landscape. Safe area adds black side bars beside the notch or Dynamic Island; Full screen stretches edge-to-edge.")
             : settings.ScreenFit == ScreenFit.FullScreen
                 ? Loc.T("Full screen stretches landscape edge-to-edge across the entire display; HUD edges may sit near the notch or rounded corners.")
                 : Loc.T("Safe area adds black side bars beside the notch or Dynamic Island so nothing at the edges is clipped.");
@@ -90,7 +90,7 @@ public static string HapticsButton => Loc.T("In-game haptics");
     };
 
     public static string Summary(LauncherAppearanceMode appearance, PhoneGraphicsSettings settings) =>
-Loc.T("Appearance {0}, {1}, Screen fit {2}, Haptics {3}, Battery saver {4}.",
+        Loc.T("Appearance {0}, {1}, Screen fit {2}, Haptics {3}, Battery saver {4}.",
             LauncherAppearance.Label(appearance),
             settings.StartInPortrait ? Loc.T("Start in Portrait") : Loc.T("Start in Landscape"),
             settings.ScreenFit == ScreenFit.FullScreen ? Loc.T("Full screen") : Loc.T("Safe area"),

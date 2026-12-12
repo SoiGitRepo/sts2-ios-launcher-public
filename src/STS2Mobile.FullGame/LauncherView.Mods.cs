@@ -43,7 +43,7 @@ public sealed partial class LauncherView
     /// <param name="canShareLog">The game's log from the launch before can be shared.</param>
     /// <param name="signInNote">What a code mod can do with the Steam sign-in on this device, when that needs saying.</param>
     /// <param name="preserveScroll">Scroll offset to keep across in-place toggle or dependency rebuilds.</param>
-public void ShowMods(IReadOnlyList<ModLibraryItem> mods, bool enabled, bool pending, bool reopenToApply = false, string? refusal = null, bool canGoBack = true, bool fromWorkshop = false,
+    public void ShowMods(IReadOnlyList<ModLibraryItem> mods, bool enabled, bool pending, bool reopenToApply = false, string? refusal = null, bool canGoBack = true, bool fromWorkshop = false,
         string? lastStartStopped = null, bool canShareLog = false, string? signInNote = null, int? preserveScroll = null)
     {
         _dynamicButtons.Clear();
@@ -183,7 +183,7 @@ public void ShowMods(IReadOnlyList<ModLibraryItem> mods, bool enabled, bool pend
             if (signInNote != null) GD.Print("Mods sign-in: ", signInNote);
         }
         Show(null, "", form: false, navTitle: "Mods", visible: visible.ToArray(), logOverride: status, preserveScroll: preserveScroll);
-_lastDynamicRebuild = () => ShowMods(mods, enabled, pending, reopenToApply, refusal, canGoBack, fromWorkshop, lastStartStopped, canShareLog, signInNote);
+        _lastDynamicRebuild = () => ShowMods(mods, enabled, pending, reopenToApply, refusal, canGoBack, fromWorkshop, lastStartStopped, canShareLog, signInNote);
     }
 
     private const string OffInGameText = "Off in the game's Settings > Mods, so the game skips it. Turn it on there to load it.";

@@ -13,7 +13,7 @@ public sealed record SignOutResult(bool Revoked, bool Forgotten);
 /// </summary>
 public static class SignOut
 {
-public static string Heading => Loc.T("Steam account");
+    public static string Heading => Loc.T("Steam account");
     public static string ButtonLabel => Loc.T("Sign out");
     public static string ConfirmLabel => Loc.T("Sign out of Steam");
     public static string CancelLabel => Loc.T("Cancel");

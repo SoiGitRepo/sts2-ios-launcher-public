@@ -8,7 +8,7 @@ namespace STS2Mobile.Launcher;
 /// </summary>
 public static class AboutScreen
 {
-public static string Heading => Loc.T("About");
+    public static string Heading => Loc.T("About");
     public static string StoreLabel => Loc.T("Slay the Spire 2 on the Steam Store");
     public static string NoticesHeading => Loc.T("Third-party components");
     public static string NoticesFooter => Loc.T("The notices, and where each license text comes from, are in THIRD_PARTY_NOTICES.md in the app's source repository.");

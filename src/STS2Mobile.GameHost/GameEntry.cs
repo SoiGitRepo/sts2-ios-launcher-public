@@ -39,7 +39,7 @@ public sealed partial class GameEntry : Node, IGameEntry
     /// <inheritdoc />
     public async Task StartAsync()
     {
-// Play runs this again after a start that failed, so the handler comes off first and each report is made once.
+        // Play runs this again after a start that failed, so the handler comes off first and each report is made once.
         SteamCallWatch.ModCall -= ModStartWatch.SteamCallMade;
         SteamCallWatch.ModCall += ModStartWatch.SteamCallMade;
         PrepareMods();

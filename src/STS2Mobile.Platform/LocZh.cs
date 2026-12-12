@@ -793,5 +793,9 @@ internal static class LocZh
             "安全区域会在刘海或灵动岛两侧添加黑边，避免边缘内容被遮挡。",
         ["Appearance {0}, {1}, Screen fit {2}, Haptics {3}, Battery saver {4}."] =
             "外观 {0}，{1}，屏幕适配 {2}，触感反馈 {3}，省电模式 {4}。",
+        ["Some effects could not be prepared. Close and reopen the app to play. Effects may pause briefly the first time they appear."] =
+            "部分特效无法准备。请关闭并重新打开应用后再开始游戏；特效首次出现时可能短暂停顿。",
+        ["The shader cache could not be cleared. Close and reopen the app before trying again."] =
+            "着色器缓存无法清除。请关闭并重新打开应用后再试。",
     };
 }

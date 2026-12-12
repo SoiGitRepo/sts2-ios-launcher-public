@@ -203,7 +203,7 @@ public sealed partial class LauncherView
         privPad.AddThemeConstantOverride("margin_top", 24);
         privPad.AddThemeConstantOverride("margin_bottom", 24);
         var privText = LauncherTheme.Text(
-AboutScreen.Privacy(LauncherTheme.DeviceNoun()),
+            AboutScreen.Privacy(LauncherTheme.DeviceNoun()),
             LauncherTheme.Body, LauncherTheme.SmallSize, LauncherTheme.InkSecondary);
         privText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         privText.AddThemeConstantOverride("line_spacing", 8);

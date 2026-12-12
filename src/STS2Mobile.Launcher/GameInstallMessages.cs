@@ -7,7 +7,7 @@ namespace STS2Mobile.Launcher;
 /// <summary>What the player reads about getting the game: plain sentences that say what happened to their files and what to do.</summary>
 public static class GameInstallMessages
 {
-public static string ChooseVersion => Loc.T("Which version of the game do you want?\nSteam's normal version (Stable), or its beta. Saves do not always move between them.");
+    public static string ChooseVersion => Loc.T("Which version of the game do you want?\nSteam's normal version (Stable), or its beta. Saves do not always move between them.");
     public static string UntestedChecked => Loc.T("This build has not been tested with this app, but its code was checked first: every change the game needs fits it, and it has everything the app's code uses.");
     public static string BetaToStable => Loc.T("Saves made in the beta may not open in Stable.");
     private const double Gigabyte = 1_000_000_000;
@@ -97,7 +97,7 @@ public static string ChooseVersion => Loc.T("Which version of the game do you wa
     /// <summary>The result the player sees when a download stopped or never started; <paramref name="why"/> says which and what to do.</summary>
     public static Notice NotDownloaded(string why) => Notice.Failure(Loc.T("Not downloaded"), why);
 
-public static Notice DeletedNoticeFor(string device = "iPhone") => Notice.Success(Loc.T("Game deleted"), DeletedOn(device));
+    public static Notice DeletedNoticeFor(string device = "iPhone") => Notice.Success(Loc.T("Game deleted"), DeletedOn(device));
 
     /// <summary>The saves could not be copied, so nothing was deleted and the switch did not start.</summary>
     public static string BackupFailed(Exception error) =>

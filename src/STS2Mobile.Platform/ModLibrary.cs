@@ -31,7 +31,7 @@ public static class ModLibrary
             bool on = selection.IsEnabled(item.Id), waiting = changed?.Contains(item.Id) == true;
             string status = (on, waiting) switch
             {
-(false, true) => Loc.T("Off when the game next starts"),
+                (false, true) => Loc.T("Off when the game next starts"),
                 (false, false) => Loc.T("Off"),
                 (true, true) => Loc.T("On when the game next starts"),
                 _ => !enabled ? Loc.T("Off for this launch") : prepared ? Loc.T("Prepared for this launch") : Loc.T("Waiting for preparation"),
