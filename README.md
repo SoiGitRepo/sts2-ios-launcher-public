@@ -98,7 +98,7 @@ Install [AltStore](https://altstore.io) (with AltServer on the PC) or [SideStore
 own instructions, then add this source in their **Sources** tab:
 
 ```text
-https://github.com/MikeMikerson/sts2-ios-launcher-public/releases/latest/download/altstore-source.json
+https://github.com/SoiGitRepo/sts2-ios-launcher-public/releases/latest/download/altstore-source.json
 ```
 
 Install **STS2 Mobile** from the source, then do steps 5 to 7 above. AltStore and SideStore show new releases
