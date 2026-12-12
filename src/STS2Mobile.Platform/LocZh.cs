@@ -79,6 +79,9 @@ internal static class LocZh
         ["Ask Steam again"] = "重新询问 Steam",
         ["Scan a QR code with Steam on another device"] = "用另一台设备上的 Steam 扫码",
         ["Signed in"] = "已登录",
+        ["Off when the game next starts"] = "下次游戏开始时关闭",
+        ["On when the game next starts"] = "下次游戏开始时开启",
+        ["Changes apply at Play"] = "开始游戏时生效",
         ["Changes apply after reopening"] = "重新打开后生效",
         ["On this {0}"] = "此 {0} 上",
         ["Installed on this {0}"] = "已安装在此 {0} 上",
@@ -764,5 +767,31 @@ internal static class LocZh
         ["Pack"] = "资源包",
         ["Last played: {0}"] = "上次游玩：{0}",
         ["Delete {0}"] = "删除 {0}",
+
+        // ---- upstream v1.5.0 launcher text ----
+        ["The notices, and where each license text comes from, are in THIRD_PARTY_NOTICES.md in the app's source repository."] =
+            "完整的声明以及各许可文本的来源见应用源码仓库中的 THIRD_PARTY_NOTICES.md。",
+        ["Without code mods, the app connects only to Steam and the storage Steam Cloud uses, to Mega Crit for the game's own requests, and to relays you approve for mods, and sends no logs, screenshots or usage data to anyone. Your saves and runs go to your Steam Cloud only when you press Send and confirm. A code mod is trusted code that runs inside the app and is not held to this. Your password goes only to Steam and is not stored; the sign-in is kept in an encrypted file whose key stays in this {0}'s Keychain."] =
+            "未安装代码模组时，应用只连接 Steam、Steam 云存档使用的存储、Mega Crit（用于游戏自身的请求），以及你为模组批准的中继服务器，不向任何人发送日志、截图或使用数据。只有当你按下“发送”并确认后，存档和运行记录才会进入你的 Steam 云。代码模组是受信任的代码，在应用内运行，不受上述限制。你的密码只发送给 Steam，不会被保存；登录信息保存在加密文件中，密钥只留在此 {0} 的钥匙串中。",
+        ["Kept encrypted under a key in this {0}'s Keychain. Password is not saved."] =
+            "保存于此 {0} 钥匙串中的密钥加密保护。不会保存密码。",
+        ["Preparing effects for this {0}: step {1} of {2}.\nThis takes a few minutes. If you leave the app, it carries on when you come back."] =
+            "正在为此 {0} 准备特效：第 {1} 步，共 {2} 步。\n这需要几分钟。如果离开本应用，回来时会从断点继续。",
+        ["Clear the shader cache on this {0}?\nYou will need to close and reopen the app. Preparing effects for the installed game takes a few minutes."] =
+            "清除此 {0} 上的着色器缓存？\n需要关闭并重新打开应用。为已安装的游戏准备特效需要几分钟。",
+        ["Shader cache cleared. Freed {0}. Close and reopen the app to prepare effects for the installed game."] =
+            "着色器缓存已清除，释放了 {0}。请关闭并重新打开应用，为已安装的游戏准备特效。",
+        ["In-game haptics"] = "游戏内触感反馈",
+        ["Taptic feedback for cards, choices, purchases, and the map"] = "为卡牌、选择、购买和地图提供触感反馈",
+        ["You can also switch Portrait Mode, Screen Fit, and Haptics live in-game under Settings > Graphics."] =
+            "你也可以在游戏内的“设置 > 图形”中实时切换竖屏模式、屏幕适配和触感反馈。",
+        ["Applies when playing in landscape. Safe area adds black side bars beside the notch or Dynamic Island; Full screen stretches edge-to-edge."] =
+            "在横屏游玩时生效。安全区域会在刘海或灵动岛两侧添加黑边；全屏则铺满整个屏幕。",
+        ["Full screen stretches landscape edge-to-edge across the entire display; HUD edges may sit near the notch or rounded corners."] =
+            "全屏会让横屏画面铺满整个显示屏；HUD 边缘可能靠近刘海或圆角。",
+        ["Safe area adds black side bars beside the notch or Dynamic Island so nothing at the edges is clipped."] =
+            "安全区域会在刘海或灵动岛两侧添加黑边，避免边缘内容被遮挡。",
+        ["Appearance {0}, {1}, Screen fit {2}, Haptics {3}, Battery saver {4}."] =
+            "外观 {0}，{1}，屏幕适配 {2}，触感反馈 {3}，省电模式 {4}。",
     };
 }

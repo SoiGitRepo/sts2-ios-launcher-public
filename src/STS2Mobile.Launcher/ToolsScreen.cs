@@ -31,22 +31,17 @@ public static class ToolsScreen
     public static string ShareGameLogLabel => Loc.T("Share game log");
 
     public static string ClearShaderCacheQuestionFor(string device = "iPhone") =>
-        Loc.T("Clear the shader cache on this {0}?\nYour game files, saves, and mods stay untouched. The next time you open the app, it will re-warm effects (this takes a few minutes) so shaders compile cleanly without redownloading the game.", device);
+Loc.T("Clear the shader cache on this {0}?\nYou will need to close and reopen the app. Preparing effects for the installed game takes a few minutes.", device);
 
-    public static Notice ShaderCacheCleared(string freedSize) => Notice.Success(Loc.T("Shader cache cleared"),
-        Loc.T("Freed {0}. Shaders will re-warm the next time you open the app. Your game files and saves stay untouched.", freedSize));
-
-    public static Notice ShaderCacheClearFailed(Exception error) => Notice.Failure(Loc.T("Shader cache not cleared"),
-        Loc.T("The shader cache could not be cleared ({0}). Try again.", error.GetType().Name));
+    public static string ShaderCacheCleared(string freedSize) =>
+        Loc.T("Shader cache cleared. Freed {0}. Close and reopen the app to prepare effects for the installed game.", freedSize);
 
     private static string What => Loc.T("Unlock all marks every card, relic, potion, monster, event and act as discovered, reveals every epoch on the timeline and opens every ascension, as the game's own unlock all command does. It changes the save profile the game opens with; with mods on, that is the game's separate saves for mods. Runs in progress are kept.");
 
     /// <summary>Send is the one way the unlocks reach another device's game.</summary>
     public static string CloudWarning => Loc.T("If you play on a computer too and want to keep its progress, do not press Send to Steam Cloud after this: Send would replace the saves in Steam Cloud with these.");
 
-    public static string Question => Loc.T("Unlock everything when the game starts next?\nYour saves are copied to a backup on this iPhone first. The game cannot undo Unlock all, and your progress in Steam Cloud stays as it is unless you press Send.\n") + CloudWarning;
-
-    public static string QuestionFor(string device = "iPhone") =>
+public static string QuestionFor(string device = "iPhone") =>
         Loc.T("Unlock everything when the game starts next?\nYour saves are copied to a backup on this {0} first. The game cannot undo Unlock all, and your progress in Steam Cloud stays as it is unless you press Send.\n", device) + CloudWarning;
 
     public static string Status(UnlockAllState state, string device = "iPhone") => state switch

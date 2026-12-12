@@ -25,6 +25,11 @@ public sealed partial class GameEntry : Node, IGameEntry
     /// <inheritdoc />
     public bool GameCreated { get; private set; }
 
+    public GameEntry()
+    {
+        // The launcher constructs the entry after loading the prepared game and before it offers Play.
+    }
+
     public override void _Ready()
     {
         AddChild(_graphics);
@@ -34,10 +39,12 @@ public sealed partial class GameEntry : Node, IGameEntry
     /// <inheritdoc />
     public async Task StartAsync()
     {
+// Play runs this again after a start that failed, so the handler comes off first and each report is made once.
+        SteamCallWatch.ModCall -= ModStartWatch.SteamCallMade;
         SteamCallWatch.ModCall += ModStartWatch.SteamCallMade;
         PrepareMods();
         UnlockAllApplier.Bind(ProjectSettings.GlobalizePath("user://launcher"));
-        using var scene =ResourceLoader.Load<PackedScene>(GameScene) ?? throw new InvalidDataException("Recovered game scene is missing.");
+        using var scene = ResourceLoader.Load<PackedScene>(GameScene) ?? throw new InvalidDataException($"The game's scene {GameScene} is missing.");
         var game = scene.Instantiate<NGame>();
         GameCreated = true;
         GetTree().Root.AddChild(game);

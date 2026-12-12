@@ -15,7 +15,7 @@ public static class ModLibrary
 {
     /// <param name="enabled">The mods switch this launch was started with.</param>
     /// <param name="prepared">This launch's preparation included the mods.</param>
-    /// <param name="changed">Mods added, deleted or switched since this launch started: they change when the app opens again.</param>
+    /// <param name="changed">Mods added, deleted or switched since this launch's preparation: they change when the game next starts.</param>
     /// <param name="gameVersion">The installed game's version, for the mods' minimum game versions.</param>
     /// <param name="lastStart">What the last start with mods did with each mod.</param>
     /// <param name="offInGame">The mods the game's own list has off (<see cref="GameModList"/>).</param>
@@ -31,9 +31,9 @@ public static class ModLibrary
             bool on = selection.IsEnabled(item.Id), waiting = changed?.Contains(item.Id) == true;
             string status = (on, waiting) switch
             {
-                (false, true) => Loc.T("Off when the app opens again"),
+(false, true) => Loc.T("Off when the game next starts"),
                 (false, false) => Loc.T("Off"),
-                (true, true) => Loc.T("On when the app opens again"),
+                (true, true) => Loc.T("On when the game next starts"),
                 _ => !enabled ? Loc.T("Off for this launch") : prepared ? Loc.T("Prepared for this launch") : Loc.T("Waiting for preparation"),
             };
             return new ModLibraryItem(item.Id, manifest.Name, status, On: on, HasCode: item.HasCode, Issues: issues[item.Id].ToArray(),

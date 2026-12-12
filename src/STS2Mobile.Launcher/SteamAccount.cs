@@ -5,9 +5,8 @@ namespace STS2Mobile.Launcher;
 /// <summary>What the Steam account screen says about locking the stored sign-in with Face ID, Touch ID or the passcode.</summary>
 public static class SteamAccount
 {
-    public static string Working => Loc.T("Changing the lock on the Steam sign-in...");
+public static string Working => Loc.T("Changing the lock on the Steam sign-in...");
     public static string NotChanged => Loc.T("The lock on the Steam sign-in was not changed. Try again.");
-    public static string NoPasscode => Loc.T("This iPhone has no passcode, so the Steam sign-in cannot be locked. Set a passcode in Settings, then turn the lock on again.");
 
     public static string NoPasscodeFor(string device = "iPhone") =>
         Loc.T("This {0} has no passcode, so the Steam sign-in cannot be locked. Set a passcode in Settings, then turn the lock on again.", device);

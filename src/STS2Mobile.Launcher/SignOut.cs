@@ -13,12 +13,11 @@ public sealed record SignOutResult(bool Revoked, bool Forgotten);
 /// </summary>
 public static class SignOut
 {
-    public static string Heading => Loc.T("Steam account");
+public static string Heading => Loc.T("Steam account");
     public static string ButtonLabel => Loc.T("Sign out");
     public static string ConfirmLabel => Loc.T("Sign out of Steam");
     public static string CancelLabel => Loc.T("Cancel");
     public static string Working => Loc.T("Signing out of Steam...");
-    public static string Question => Loc.T("Sign out of Steam on this iPhone?\nThe game and your saves stay on this iPhone. To play again, you sign in again.");
 
     public static string QuestionFor(string device = "iPhone") =>
         Loc.T("Sign out of Steam on this {0}?\nThe game and your saves stay on this {0}. To play again, you sign in again.", device);

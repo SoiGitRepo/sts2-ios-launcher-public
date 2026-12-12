@@ -9,11 +9,10 @@ namespace STS2Mobile.Launcher;
 /// </summary>
 public static class ModSignIn
 {
-    public static string Heading => Loc.T("Mods with code");
+public static string Heading => Loc.T("Mods with code");
     public static string LockQuestion => Loc.T("Mods with code are on. A code mod runs with the app's access, so playing with one needs the Face ID or passcode lock on your Steam sign-in: then no mod can use the sign-in without you seeing the prompt. Turn the lock on and play?");
     public static string LockConfirm => Loc.T("Turn on the lock and play");
     public static string LockCancel => Loc.T("Cancel");
-    public static string NoPasscode => Loc.T("This iPhone has no passcode, so your Steam sign-in cannot be locked and a code mod can read it without a prompt. Set a passcode in Settings to lock it.");
 
     public static string NoPasscodeFor(string device = "iPhone") =>
         Loc.T("This {0} has no passcode, so your Steam sign-in cannot be locked and a code mod can read it without a prompt. Set a passcode in Settings to lock it.", device);

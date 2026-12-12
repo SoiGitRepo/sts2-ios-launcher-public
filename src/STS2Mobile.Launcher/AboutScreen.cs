@@ -8,16 +8,22 @@ namespace STS2Mobile.Launcher;
 /// </summary>
 public static class AboutScreen
 {
-    public static string Heading => Loc.T("About");
+public static string Heading => Loc.T("About");
     public static string StoreLabel => Loc.T("Slay the Spire 2 on the Steam Store");
     public static string NoticesHeading => Loc.T("Third-party components");
-    public static string NoticesFooter => Loc.T("The full notices and license texts are in THIRD_PARTY_NOTICES.md in the app's source repository.");
+    public static string NoticesFooter => Loc.T("The notices, and where each license text comes from, are in THIRD_PARTY_NOTICES.md in the app's source repository.");
 
     /// <param name="version">The version and build iOS has for the app, or null where it cannot say.</param>
     public static string Status((string Version, string Build)? version, string device = "iPhone") =>
         (version is { } known ? Loc.T("STS2 Mobile {0} (build {1})", known.Version, known.Build) : "STS2 Mobile") + "\n"
         + Loc.T("An unofficial fan project, not made or endorsed by Mega Crit. The app holds none of the game: it downloads Slay the Spire 2 from Steam after you sign in with an account that owns it.\n")
-        + Loc.T("The app connects only to Steam and the storage Steam Cloud uses, to Mega Crit for the game's own requests, and to a relay you approve for a mod. It sends no logs, screenshots, run data or usage data to anyone. Your password goes only to Steam and is not stored; the sign-in is kept in this {0}'s Keychain.", device);
+        + Privacy(device);
+
+    /// <summary>What the app sends where and how it keeps the sign-in, as the About screen's privacy card says it.</summary>
+    public static string Privacy(string device = "iPhone") =>
+        Loc.T("Without code mods, the app connects only to Steam and the storage Steam Cloud uses, to Mega Crit for the game's own requests, and to relays you approve for mods, "
+            + "and sends no logs, screenshots or usage data to anyone. Your saves and runs go to your Steam Cloud only when you press Send and confirm. A code mod is trusted code that runs inside the app and is not held to this. "
+            + "Your password goes only to Steam and is not stored; the sign-in is kept in an encrypted file whose key stays in this {0}'s Keychain.", device);
 
     /// <summary>Each component the built app holds, with its license, in the order of THIRD_PARTY_NOTICES.md.</summary>
     public static readonly IReadOnlyList<(string Component, string License)> Notices =
@@ -27,7 +33,7 @@ public static class AboutScreen
         ("Noto Sans SC typeface", "SIL OFL 1.1"),
         ("Mono runtime and .NET libraries", "MIT"),
         ("GodotSharp", "MIT"),
-        ("SteamKit2", "LGPL-2.1"),
+        ("SteamKit2", "LGPL-2.1-only"),
         ("protobuf-net", "Apache-2.0"),
         ("ZstdSharp, System.IO.Hashing, QRCoder, Mono.Cecil", "MIT"),
         ("Harmony 2.4.2 (Lib.Harmony, with MonoMod and Iced)", "MIT"),
